@@ -4,8 +4,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @php
-        $metaTitle = trim($__env->yieldContent('title')) ?: 'WebMon Sinjai — Monitoring Website Pemerintah Kabupaten Sinjai';
-        $metaDescription = trim($__env->yieldContent('meta_description')) ?: 'WebMon Sinjai: portal Diskominfo-SP Kabupaten Sinjai untuk memantau status, latensi, SSL, dan keaktifan website OPD, Kecamatan, Kelurahan, dan Desa.';
+        $metaTitle = trim($__env->yieldContent('title')) ?: 'WebMon Sinjai — Monitoring Website';
+        $metaDescription = trim($__env->yieldContent('meta_description')) ?: 'Portal Diskominfo-SP Kabupaten Sinjai untuk memantau status, latensi, SSL, dan keaktifan website OPD, Kecamatan, Kelurahan, dan Desa.';
         $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
         $metaRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow';
     @endphp
@@ -24,13 +24,15 @@
     <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:image" content="{{ asset('meta.png') }}">
+    <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1640">
     <meta property="og:image:height" content="924">
-    <meta property="og:image:alt" content="{{ config('app.name', 'WebMon Sinjai') }}">
+    <meta property="og:image:alt" content="{{ $metaTitle }}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{{ $metaTitle }}">
     <meta name="twitter:description" content="{{ $metaDescription }}">
     <meta name="twitter:image" content="{{ asset('meta.png') }}">
+    <meta name="twitter:image:alt" content="{{ $metaTitle }}">
     @stack('head')
     <script>
         (() => {

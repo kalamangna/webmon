@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.7] - 2026-12-05
+
+### Diperbaiki
+- **Notifikasi Telegram & Stabilitas Uptime**: Menambahkan HTML escaping, ikon `✅` pemulihan, footer ringkas `WebMon Sinjai`, format bulan Indonesia (`locale('id')`), pencegahan spam 2 jam pada `TelemetrySyncService`, serta menaikkan `connectTimeout` (10 detik), `timeout` (15 detik), dan ambang gagal beruntun (3x) di `UptimeCheckerService` untuk mencegah false-positive pada website Blogger.
+- **Meta Tag & Judul**: Menambahkan `og:image:type`, `og:image:alt`, `twitter:image:alt`, mempersingkat `<title>` halaman utama (`WebMon Sinjai — Monitoring Website`) dan `meta_description`, serta menyamakan pemisah `—` di halaman detail.
+- **Data Awal OPD**: Memperbaiki `WebsiteSeeder` dari `diskominfo.sinjaikab.go.id` menjadi `dkip.sinjaikab.go.id`.
+
 ## [1.1.6] - 2026-12-05
 
 ### Ditambahkan

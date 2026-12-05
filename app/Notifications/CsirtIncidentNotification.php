@@ -28,16 +28,20 @@ class CsirtIncidentNotification extends Notification
         $emoji = match ($this->severity) {
             'critical' => '🚨',
             'warning' => '⚠️',
+            'success' => '✅',
             default => 'ℹ️',
         };
 
-        $witaTime = now()->setTimezone('Asia/Makassar')->translatedFormat('d F Y, H:i').' WITA';
-
+        $witaTime = now()->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA';
         $appName = config('app.name', 'WebMon Sinjai');
 
-        $content = "{$emoji} <b>{$this->title}</b>\n\n";
-        $content .= "{$this->message}\n\n";
-        $content .= "🏛️ <b>{$appName} • Diskominfo-SP Kabupaten Sinjai</b>\n";
+        $safeTitle = e($this->title);
+        $safeMessage = e($this->message);
+        $safeAppName = e($appName);
+
+        $content = "{$emoji} <b>{$safeTitle}</b>\n\n";
+        $content .= "{$safeMessage}\n\n";
+        $content .= "🏛️ <b>{$safeAppName}</b>\n";
         $content .= "<i>🕒 {$witaTime}</i>";
 
         $telegramMessage = TelegramMessage::create()

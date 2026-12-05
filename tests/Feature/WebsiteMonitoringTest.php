@@ -64,18 +64,23 @@ class WebsiteMonitoringTest extends TestCase
 
         $service = new UptimeCheckerService;
 
-        // Kegagalan pertama tidak langsung memicu status offline/alert (anti false-positive)
+        // Kegagalan pertama dan kedua tidak langsung memicu status offline/alert (anti false-positive)
         $firstResult = $service->check($website);
         $this->assertEquals('degraded', $firstResult['status']);
+
+        $website->refresh();
+        $secondResult = $service->check($website);
+        $this->assertEquals('degraded', $secondResult['status']);
+
         $this->assertDatabaseMissing('incident_alerts', [
             'website_id' => $website->id,
             'alert_type' => 'down',
         ]);
 
-        // Kegagalan kedua beruntun baru memicu status offline dan incident alert
+        // Kegagalan ketiga beruntun baru memicu status offline dan incident alert
         $website->refresh();
-        $secondResult = $service->check($website);
-        $this->assertEquals('offline', $secondResult['status']);
+        $thirdResult = $service->check($website);
+        $this->assertEquals('offline', $thirdResult['status']);
 
         $this->assertDatabaseHas('incident_alerts', [
             'website_id' => $website->id,
@@ -173,6 +178,9 @@ class WebsiteMonitoringTest extends TestCase
         ]);
 
         $service = new UptimeCheckerService;
+        $service->check($website);
+
+        $website->refresh();
         $service->check($website);
 
         Notification::assertNothingSent();

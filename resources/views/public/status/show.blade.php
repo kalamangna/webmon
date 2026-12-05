@@ -10,9 +10,9 @@
     };
 @endphp
 
-@section('title', $website['name'].' - '.config('app.name', 'WebMon Sinjai'))
+@section('title', $website['name'].' — '.config('app.name', 'WebMon Sinjai'))
 @section('canonical', route('status.show', $website['slug']))
-@section('meta_description', "Status {$statusText} untuk {$website['name']} di domain {$website['domain']} pada WebMon Sinjai. Terpantau {$website['posts_30d']} artikel dalam 30 hari terakhir.")
+@section('meta_description', "Status {$statusText} {$website['name']} di {$website['domain']}. Tercatat {$website['posts_30d']} artikel dalam 30 hari terakhir.")
 
 @section('content')
     @php

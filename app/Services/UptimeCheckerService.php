@@ -16,7 +16,7 @@ use Throwable;
 
 class UptimeCheckerService
 {
-    private const CONSECUTIVE_FAILURE_THRESHOLD = 2;
+    private const CONSECUTIVE_FAILURE_THRESHOLD = 3;
 
     private const USER_AGENT = 'WebMonSinjai/1.0 (+https://webmon.sinjaikab.go.id)';
 
@@ -37,8 +37,8 @@ class UptimeCheckerService
             $responses = Http::pool(function (Pool $pool) use ($chunk) {
                 foreach ($chunk as $index => $website) {
                     $pool->as((string) $index)
-                        ->timeout(8)
-                        ->connectTimeout(5)
+                        ->timeout(15)
+                        ->connectTimeout(10)
                         ->withoutRedirecting()
                         ->withHeaders(['User-Agent' => self::USER_AGENT])
                         ->get($website->url);
@@ -76,8 +76,8 @@ class UptimeCheckerService
         $errorMessage = null;
 
         try {
-            $response = Http::timeout(8)
-                ->connectTimeout(5)
+            $response = Http::timeout(15)
+                ->connectTimeout(10)
                 ->withoutRedirecting()
                 ->withHeaders(['User-Agent' => self::USER_AGENT])
                 ->get($website->url);
@@ -194,7 +194,10 @@ class UptimeCheckerService
         ]);
 
         if ($currentStatus === 'offline' && $previousStatus !== 'offline') {
-            $msg = "Portal {$website->name} ({$website->domain}) tidak dapat diakses!\nKode HTTP: {$httpCode}\nError: {$errorMessage}";
+            $httpLabel = $httpCode !== null ? (string) $httpCode : 'Timeout';
+            $shortError = mb_strimwidth((string) ($errorMessage ?: 'Tidak ada respons'), 0, 160, '...');
+            $msg = "{$website->domain}\nHTTP: {$httpLabel}\nKendala: {$shortError}";
+
             IncidentAlert::create([
                 'website_id' => $website->id,
                 'alert_type' => 'down',
@@ -204,7 +207,7 @@ class UptimeCheckerService
             ]);
 
             $this->sendTelegramNotification(
-                title: "INSIDEN SITUS DOWN: {$website->name}",
+                title: "Situs Gangguan: {$website->name}",
                 message: $msg,
                 severity: 'critical',
                 url: $website->url
@@ -219,35 +222,49 @@ class UptimeCheckerService
                 ]);
 
             $this->sendTelegramNotification(
-                title: "SITUS KEMBALI NORMAL: {$website->name}",
-                message: "Portal {$website->name} ({$website->domain}) telah pulih kembali dan dapat diakses (Respon: {$responseTimeMs} ms).",
-                severity: 'info',
+                title: "Situs Kembali Normal: {$website->name}",
+                message: "{$website->domain} kembali online ({$responseTimeMs} ms).",
+                severity: 'success',
                 url: $website->url
             );
         }
 
-        if ($shouldCheckSsl && $sslInfo['days_left'] !== null && $sslInfo['days_left'] <= 14) {
-            $existingAlert = IncidentAlert::where('website_id', $website->id)
-                ->where('alert_type', 'ssl_expiring')
-                ->where('is_resolved', false)
-                ->first();
+        if ($shouldCheckSsl && $sslInfo['days_left'] !== null) {
+            if ($sslInfo['days_left'] <= 14) {
+                $existingAlert = IncidentAlert::where('website_id', $website->id)
+                    ->where('alert_type', 'ssl_expiring')
+                    ->where('is_resolved', false)
+                    ->first();
 
-            if (! $existingAlert) {
-                $sslMsg = "Sertifikat SSL {$website->name} ({$website->domain}) akan kedaluwarsa dalam {$sslInfo['days_left']} hari ({$sslInfo['expires_at']})!";
-                IncidentAlert::create([
-                    'website_id' => $website->id,
-                    'alert_type' => 'ssl_expiring',
-                    'severity' => $sslInfo['days_left'] <= 3 ? 'critical' : 'warning',
-                    'message' => $sslMsg,
-                    'notified_at' => now(),
-                ]);
+                if (! $existingAlert) {
+                    $expiryWita = $sslInfo['expires_at'] instanceof Carbon
+                        ? $sslInfo['expires_at']->copy()->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA'
+                        : '-';
+                    $sslMsg = "{$website->domain} tersisa {$sslInfo['days_left']} hari (berakhir {$expiryWita}).";
 
-                $this->sendTelegramNotification(
-                    title: "PERINGATAN SSL: {$website->name}",
-                    message: $sslMsg,
-                    severity: $sslInfo['days_left'] <= 3 ? 'critical' : 'warning',
-                    url: $website->url
-                );
+                    IncidentAlert::create([
+                        'website_id' => $website->id,
+                        'alert_type' => 'ssl_expiring',
+                        'severity' => $sslInfo['days_left'] <= 3 ? 'critical' : 'warning',
+                        'message' => $sslMsg,
+                        'notified_at' => now(),
+                    ]);
+
+                    $this->sendTelegramNotification(
+                        title: "Sertifikat SSL Hampir Habis: {$website->name}",
+                        message: $sslMsg,
+                        severity: $sslInfo['days_left'] <= 3 ? 'critical' : 'warning',
+                        url: $website->url
+                    );
+                }
+            } else {
+                IncidentAlert::where('website_id', $website->id)
+                    ->where('alert_type', 'ssl_expiring')
+                    ->where('is_resolved', false)
+                    ->update([
+                        'is_resolved' => true,
+                        'resolved_at' => now(),
+                    ]);
             }
         }
 

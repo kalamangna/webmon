@@ -111,8 +111,8 @@ class TelemetrySyncService
 
             // Deteksi Peringatan: APP_DEBUG aktif di production
             if ($debugMode) {
-                $debugMsg = "Kerentanan Keamanan: Parameter APP_DEBUG terdeteksi AKTIF di lingkungan production pada portal {$website->name} ({$website->domain})! Hal ini dapat mengekspos variabel lingkungan dan kredensial peladen.";
-                IncidentAlert::updateOrCreate(
+                $debugMsg = "{$website->domain} menjalankan APP_DEBUG aktif di produksi.";
+                $debugAlert = IncidentAlert::firstOrCreate(
                     [
                         'website_id' => $website->id,
                         'alert_type' => 'debug_mode',
@@ -125,23 +125,37 @@ class TelemetrySyncService
                     ]
                 );
 
-                try {
-                    Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
-                        ->notify(new CsirtIncidentNotification(
-                            title: "PERINGATAN KEAMANAN: {$website->name}",
-                            message: $debugMsg,
-                            severity: 'critical',
-                            url: $website->url
-                        ));
-                } catch (Throwable) {
-                    // Abaikan error koneksi telegram
+                if ($debugAlert->wasRecentlyCreated) {
+                    try {
+                        Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
+                            ->notify(new CsirtIncidentNotification(
+                                title: "Mode Debug Aktif: {$website->name}",
+                                message: $debugMsg,
+                                severity: 'critical',
+                                url: $website->url
+                            ));
+                    } catch (Throwable) {
+                        // Abaikan error koneksi telegram
+                    }
                 }
+            } else {
+                IncidentAlert::where('website_id', $website->id)
+                    ->where('alert_type', 'debug_mode')
+                    ->where('is_resolved', false)
+                    ->update([
+                        'is_resolved' => true,
+                        'resolved_at' => now(),
+                    ]);
             }
 
             // Deteksi Peringatan: Backup overdue
             if ($backupStatus === 'overdue') {
-                $backupMsg = "Pencadangan (backup) basis data {$website->name} ({$website->domain}) sudah lebih dari 28 jam belum diperbarui (terakhir: {$latestBackupAt})!";
-                IncidentAlert::updateOrCreate(
+                $lastBackupWita = $latestBackupAt
+                    ? $latestBackupAt->copy()->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA'
+                    : '-';
+                $backupMsg = "{$website->domain} belum mencadangkan basis data lebih dari 28 jam (terakhir: {$lastBackupWita}).";
+
+                $backupAlert = IncidentAlert::firstOrCreate(
                     [
                         'website_id' => $website->id,
                         'alert_type' => 'backup_failed',
@@ -154,17 +168,27 @@ class TelemetrySyncService
                     ]
                 );
 
-                try {
-                    Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
-                        ->notify(new CsirtIncidentNotification(
-                            title: "PERINGATAN BACKUP: {$website->name}",
-                            message: $backupMsg,
-                            severity: 'warning',
-                            url: $website->url
-                        ));
-                } catch (Throwable) {
-                    // Abaikan error koneksi telegram
+                if ($backupAlert->wasRecentlyCreated) {
+                    try {
+                        Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
+                            ->notify(new CsirtIncidentNotification(
+                                title: "Backup Terlambat: {$website->name}",
+                                message: $backupMsg,
+                                severity: 'warning',
+                                url: $website->url
+                            ));
+                    } catch (Throwable) {
+                        // Abaikan error koneksi telegram
+                    }
                 }
+            } elseif ($backupStatus === 'success') {
+                IncidentAlert::where('website_id', $website->id)
+                    ->where('alert_type', 'backup_failed')
+                    ->where('is_resolved', false)
+                    ->update([
+                        'is_resolved' => true,
+                        'resolved_at' => now(),
+                    ]);
             }
 
             return [

@@ -18,11 +18,11 @@ class WebsiteSeeder extends Seeder
             // --- OPD ---
             [
                 'name' => 'Dinas Komunikasi, Informatika dan Persandian',
-                'slug' => 'diskominfo',
+                'slug' => 'dkip',
                 'category' => 'opd',
                 'parent_region' => 'Pemerintah Kabupaten Sinjai',
-                'domain' => 'diskominfo.sinjaikab.go.id',
-                'url' => 'https://diskominfo.sinjaikab.go.id',
+                'domain' => 'dkip.sinjaikab.go.id',
+                'url' => 'https://dkip.sinjaikab.go.id',
                 'api_key' => $defaultApiKey,
                 'is_active' => true,
             ],

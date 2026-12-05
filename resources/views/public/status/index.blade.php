@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'WebMon Sinjai — Monitoring Website Pemerintah Kabupaten Sinjai')
+@section('title', 'WebMon Sinjai — Monitoring Website')
 @section('canonical', route('status.index'))
 @if ($filters['category'] !== 'all' || $filters['status'] !== 'all' || $filters['search'] !== '')
     @section('meta_robots', 'noindex, follow')
