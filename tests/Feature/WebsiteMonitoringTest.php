@@ -2,8 +2,6 @@
 
 namespace Tests\Feature;
 
-use App\Filament\Pages\Auth\Login;
-use App\Models\User;
 use App\Models\Website;
 use App\Notifications\CsirtIncidentNotification;
 use App\Services\TelemetrySyncService;
@@ -11,63 +9,11 @@ use App\Services\UptimeCheckerService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 class WebsiteMonitoringTest extends TestCase
 {
     use RefreshDatabase;
-
-    protected User $admin;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->admin = User::factory()->create();
-    }
-
-    public function test_can_login_with_username(): void
-    {
-        $user = User::create([
-            'name' => 'Kalamangna',
-            'username' => 'kalamangna',
-            'password' => bcrypt('Syazani'),
-        ]);
-
-        Livewire::test(Login::class)
-            ->fillForm([
-                'login' => 'kalamangna',
-                'password' => 'Syazani',
-            ])
-            ->call('authenticate')
-            ->assertHasNoFormErrors();
-
-        $this->assertAuthenticatedAs($user);
-    }
-
-    public function test_admin_can_access_filament_dashboard(): void
-    {
-        $response = $this->actingAs($this->admin)->get('/admin');
-        $response->assertStatus(200);
-    }
-
-    public function test_admin_can_access_websites_resource_page(): void
-    {
-        Website::create([
-            'name' => 'Dinas Komunikasi, Informatika dan Persandian',
-            'slug' => 'diskominfo',
-            'category' => 'opd',
-            'parent_region' => 'Pemerintah Kabupaten Sinjai',
-            'domain' => 'diskominfo.sinjaikab.go.id',
-            'url' => 'https://diskominfo.sinjaikab.go.id',
-            'is_active' => true,
-        ]);
-
-        $response = $this->actingAs($this->admin)->get('/admin/websites');
-        $response->assertStatus(200);
-        $response->assertSee('Dinas Komunikasi, Informatika dan Persandian');
-        $response->assertSee('OPD');
-    }
 
     public function test_uptime_checker_marks_website_online_when_http_is_200(): void
     {

@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.1] - 2026-12-05
+
+### Dihapus
+- **Panel Admin Filament**: Menghapus seluruh halaman admin (`/admin`), `AdminPanelProvider`, serta tombol login dari tata letak publik sehingga aplikasi berfokus penuh sebagai portal status publik.
+
 ## [1.1.0] - 2026-12-05
 
 ### Ditambahkan

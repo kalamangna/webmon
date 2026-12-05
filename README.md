@@ -1,6 +1,6 @@
 # Monitoring Website Pemkab Sinjai
 
-Sistem pemantauan ketersediaan, latensi, sertifikat SSL, dan telemetri website resmi OPD, Kecamatan, Kelurahan, dan Desa di Kabupaten Sinjai berbasis Laravel 12 dan Filament v5. Portal status publik tersedia pada halaman utama, sedangkan pengelolaan domain dan telemetri internal berada pada panel admin.
+Sistem pemantauan ketersediaan, latensi, sertifikat SSL, dan telemetri website resmi OPD, Kecamatan, Kelurahan, dan Desa di Kabupaten Sinjai berbasis Laravel 12. Portal status publik tersedia pada halaman utama.
 
 ## Prasyarat Sistem
 
@@ -28,7 +28,7 @@ Jalankan server pengembangan:
 php artisan serve
 ```
 
-Portal status publik dapat diakses melalui `http://localhost:8000` dan panel admin melalui `http://localhost:8000/admin`.
+Portal status publik dapat diakses melalui `http://localhost:8000`.
 
 ## Perintah Operasional Utama
 

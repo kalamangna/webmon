@@ -46,6 +46,8 @@ class PublicStatusPortalTest extends TestCase
         $response->assertDontSee('super-secret-token-should-never-leak');
         $response->assertDontSee('1.35.2');
         $response->assertDontSee('3456');
+        $response->assertDontSee('/admin');
+        $this->get('/admin')->assertStatus(404);
     }
 
     public function test_public_status_portal_supports_category_and_search_filters(): void

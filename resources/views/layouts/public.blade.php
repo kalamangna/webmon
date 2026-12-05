@@ -18,15 +18,6 @@
                     Status Layanan Website OPD, Kecamatan, Kelurahan, dan Desa
                 </span>
             </a>
-
-            <div class="flex items-center gap-3">
-                <a
-                    href="{{ url('/admin') }}"
-                    class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-                >
-                    Login
-                </a>
-            </div>
         </div>
     </header>
 
