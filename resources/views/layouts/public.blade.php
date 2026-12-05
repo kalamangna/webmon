@@ -5,19 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))</title>
     <meta name="description" content="Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan keaktifan konten website resmi Pemerintah Kabupaten Sinjai.">
+    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}">
+    <meta property="og:title" content="@yield('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))">
+    <meta property="og:description" content="Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan keaktifan konten website resmi Pemerintah Kabupaten Sinjai.">
+    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:image" content="{{ asset('meta.png') }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="@yield('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))">
+    <meta name="twitter:description" content="Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan keaktifan konten website resmi Pemerintah Kabupaten Sinjai.">
+    <meta name="twitter:image" content="{{ asset('meta.png') }}">
+    <script>
+        (() => {
+            const saved = localStorage.getItem('webmon_theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (saved === 'dark' || (!saved && prefersDark)) {
+                document.documentElement.classList.add('dark');
+            }
+        })();
+    </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('status.index') }}" class="flex flex-col rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
-                <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
-                    {{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}
-                </span>
-                <span class="text-xs text-slate-500 dark:text-slate-400">
-                    Status Layanan Website OPD, Kecamatan, Kelurahan, dan Desa
+            <a href="{{ route('status.index') }}" class="flex items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
+                <img
+                    src="{{ asset('logo.png') }}"
+                    alt="Logo Pemerintah Kabupaten Sinjai"
+                    class="h-10 w-auto shrink-0 object-contain"
+                >
+                <span class="flex flex-col">
+                    <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                        {{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}
+                    </span>
+                    <span class="text-xs text-slate-500 dark:text-slate-400">
+                        Status Layanan Website OPD, Kecamatan, Kelurahan, dan Desa
+                    </span>
                 </span>
             </a>
+
+            <button
+                id="theme-toggle"
+                type="button"
+                aria-label="Ubah tema tampilan"
+                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            >
+                <svg id="theme-icon-sun" class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
+                </svg>
+                <svg id="theme-icon-moon" class="block h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
+                </svg>
+            </button>
         </div>
     </header>
 
@@ -31,5 +74,12 @@
             <span>Pemerintah Kabupaten Sinjai</span>
         </div>
     </footer>
+
+    <script>
+        document.getElementById('theme-toggle')?.addEventListener('click', () => {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('webmon_theme', isDark ? 'dark' : 'light');
+        });
+    </script>
 </body>
 </html>

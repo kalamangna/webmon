@@ -35,7 +35,6 @@ class PublicStatusController extends Controller
     public function index(Request $request): View
     {
         $category = (string) $request->query('category', 'all');
-        $region = trim((string) $request->query('region', ''));
         $status = (string) $request->query('status', 'all');
         $search = trim((string) $request->query('search', ''));
 
@@ -47,7 +46,6 @@ class PublicStatusController extends Controller
         $allWebsites = (clone $baseQuery)->get([
             'id',
             'category',
-            'parent_region',
             'current_status',
             'last_response_time_ms',
             'last_checked_at',
@@ -71,22 +69,10 @@ class PublicStatusController extends Controller
             'desa' => $allWebsites->where('category', 'desa')->count(),
         ];
 
-        $regions = $allWebsites
-            ->when(in_array($category, ['opd', 'kecamatan', 'kelurahan', 'desa'], true), fn ($collection) => $collection->where('category', $category))
-            ->pluck('parent_region')
-            ->filter()
-            ->unique()
-            ->sort()
-            ->values();
-
         $websitesQuery = (clone $baseQuery)->select(self::PUBLIC_COLUMNS);
 
         if (in_array($category, ['opd', 'kecamatan', 'kelurahan', 'desa'], true)) {
             $websitesQuery->where('category', $category);
-        }
-
-        if ($region !== '') {
-            $websitesQuery->where('parent_region', $region);
         }
 
         if (in_array($status, ['online', 'degraded', 'offline', 'unregistered'], true)) {
@@ -110,10 +96,8 @@ class PublicStatusController extends Controller
             'websites' => $websites,
             'summary' => $summary,
             'categoryCounts' => $categoryCounts,
-            'regions' => $regions,
             'filters' => [
                 'category' => $category,
-                'region' => $region,
                 'status' => $status,
                 'search' => $search,
             ],

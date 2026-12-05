@@ -2,6 +2,15 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.4] - 2026-12-05
+
+### Ditambahkan
+- **Pengalih Tema Terang dan Gelap**: Menambahkan dukungan *light* dan *dark mode* berbasis class `.dark` dengan penyimpanan preferensi pada `localStorage` dan tombol pengalih di header.
+- **Logo dan Meta Preview Sosial**: Memasang `public/logo.png` pada header dan favicon serta `public/meta.png` pada tag Open Graph dan Twitter Card.
+
+### Diubah
+- **Filter Portal Publik**: Menghapus filter wilayah pada `PublicStatusController` dan `index.blade.php` serta menyesuaikan placeholder pencarian dengan data riil (`tompobulu.desa.id, Inspektorat Daerah`).
+
 ## [1.1.3] - 2026-12-05
 
 ### Diperbaiki
