@@ -146,6 +146,7 @@ class UptimeCheckerService
         bool $forceSsl
     ): array {
         $shouldCheckSsl = $forceSsl
+            || $website->ssl_days_left === null
             || $website->ssl_checked_at === null
             || $website->ssl_checked_at->lte(now()->subDay());
 
@@ -319,6 +320,8 @@ class UptimeCheckerService
                     'capture_peer_cert' => true,
                     'verify_peer' => false,
                     'verify_peer_name' => false,
+                    'SNI_enabled' => true,
+                    'peer_name' => $host,
                 ],
             ]);
 

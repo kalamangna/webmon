@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.2.1] - 2026-12-06
+
+### Diperbaiki
+- **Pemeriksaan Sertifikat SSL Berbasis SNI (`UptimeCheckerService`)**: Menambahkan opsi `SNI_enabled` dan `peer_name` pada `stream_context_create` agar Apache mengembalikan sertifikat sesuai domain target, serta mengulang cek SSL bila `ssl_days_left` masih `null`.
+
 ## [1.2.0] - 2026-12-06
 
 ### Ditambahkan
