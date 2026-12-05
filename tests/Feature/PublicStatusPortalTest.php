@@ -13,7 +13,7 @@ class PublicStatusPortalTest extends TestCase
 
     public function test_public_status_portal_renders_safe_metrics_and_hides_sensitive_telemetry(): void
     {
-        config(['app.name' => 'Monitoring Website Pemkab Sinjai']);
+        config(['app.name' => 'WebMon Sinjai']);
 
         Website::create([
             'name' => 'Desa Tompobulu',
@@ -38,7 +38,7 @@ class PublicStatusPortalTest extends TestCase
         $response = $this->get('/');
 
         $response->assertStatus(200);
-        $response->assertSee('Monitoring Website Pemkab Sinjai');
+        $response->assertSee('WebMon Sinjai');
         $response->assertSee('Desa Tompobulu');
         $response->assertSee('tompobulu.desa.id');
         $response->assertSee('Online');
@@ -133,7 +133,14 @@ class PublicStatusPortalTest extends TestCase
         $this->get('/?status=unregistered')
             ->assertStatus(200)
             ->assertSee('Desa Bonto Katute')
-            ->assertSee('Belum Aktif');
+            ->assertSee('Belum Aktif')
+            ->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        $this->get('/sitemap.xml')
+            ->assertStatus(200)
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('/status/kel-bongki', false)
+            ->assertSee('/status/desa-bonto-katute', false);
     }
 
     public function test_website_seeder_populates_all_kelurahan_and_desa(): void

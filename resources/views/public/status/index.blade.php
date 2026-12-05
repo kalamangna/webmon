@@ -1,6 +1,34 @@
 @extends('layouts.public')
 
-@section('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))
+@section('title', 'WebMon Sinjai — Monitoring Website Pemerintah Kabupaten Sinjai')
+@section('canonical', route('status.index'))
+@if ($filters['category'] !== 'all' || $filters['status'] !== 'all' || $filters['search'] !== '')
+    @section('meta_robots', 'noindex, follow')
+@endif
+
+@push('head')
+    @php
+        $jsonLd = [
+            '@context' => 'https://schema.org',
+            '@graph' => [
+                [
+                    '@type' => 'WebSite',
+                    'name' => config('app.name', 'WebMon Sinjai'),
+                    'alternateName' => 'Monitoring Website Pemerintah Kabupaten Sinjai',
+                    'url' => route('status.index'),
+                    'inLanguage' => 'id-ID',
+                ],
+                [
+                    '@type' => 'GovernmentOrganization',
+                    'name' => 'Diskominfo-SP Kabupaten Sinjai',
+                    'url' => route('status.index'),
+                    'logo' => asset('logo.png'),
+                ],
+            ],
+        ];
+    @endphp
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush
 
 @section('content')
     @php
@@ -59,10 +87,10 @@
             @endphp
             <a
                 href="{{ route('status.index', $tabParams) }}"
-                class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-600 {{ $isActiveTab ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' }}"
+                class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-blue-600 {{ $isActiveTab ? 'border-blue-600 bg-blue-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' }}"
             >
                 <span>{{ $label }}</span>
-                <span class="rounded-full px-2 py-0.5 text-xs {{ $isActiveTab ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }}">
+                <span class="rounded-full px-2 py-0.5 text-xs {{ $isActiveTab ? 'bg-blue-700 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }}">
                     {{ $categoryCounts[$key] ?? 0 }}
                 </span>
             </a>
@@ -81,7 +109,7 @@
                     type="text"
                     value="{{ $filters['search'] }}"
                     placeholder="tompobulu.desa.id, Inspektorat Daerah"
-                    class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
+                    class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
                 >
             </div>
 
@@ -90,7 +118,7 @@
                 <select
                     id="status"
                     name="status"
-                    class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="all" @selected($filters['status'] === 'all')>Semua Status</option>
                     <option value="online" @selected($filters['status'] === 'online')>Online</option>
@@ -106,13 +134,13 @@
             <div class="flex items-center gap-2 md:col-span-3">
                 <button
                     type="submit"
-                    class="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    class="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                 >
                     Filter
                 </button>
                 <a
                     href="{{ route('status.index') }}"
-                    class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                     Reset
                 </a>
@@ -129,7 +157,7 @@
                 <div class="mt-4">
                     <a
                         href="{{ route('status.index') }}"
-                        class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                        class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                     >
                         Reset
                     </a>
@@ -188,7 +216,7 @@
                         <div class="mt-3 grid grid-cols-2 gap-2">
                             <a
                                 href="{{ route('status.show', $website->slug) }}"
-                                class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                             >
                                 Lihat Riwayat
                             </a>
@@ -196,7 +224,7 @@
                                 href="{{ $website->url }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                                class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-3 text-xs font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                             >
                                 Buka Website
                             </a>
@@ -281,7 +309,7 @@
                                     <div class="inline-flex items-center justify-end gap-2">
                                         <a
                                             href="{{ route('status.show', $website->slug) }}"
-                                            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                                            class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                                         >
                                             Lihat Riwayat
                                         </a>
@@ -289,7 +317,7 @@
                                             href="{{ $website->url }}"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                                            class="inline-flex h-10 items-center justify-center rounded-lg bg-blue-600 px-3 text-xs font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
                                         >
                                             Buka Website
                                         </a>

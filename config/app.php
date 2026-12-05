@@ -13,9 +13,9 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Monitoring Website Pemkab Sinjai'),
+    'name' => env('APP_NAME', 'WebMon Sinjai'),
 
-    'version' => '1.1.5',
+    'version' => '1.1.6',
 
     /*
     |--------------------------------------------------------------------------

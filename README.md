@@ -1,6 +1,6 @@
-# Monitoring Website Pemkab Sinjai
+# WebMon Sinjai
 
-Sistem pemantauan ketersediaan, latensi, sertifikat SSL, dan telemetri website resmi OPD, Kecamatan, Kelurahan, dan Desa di Kabupaten Sinjai berbasis Laravel 12. Portal status publik tersedia pada halaman utama.
+Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan telemetri website resmi OPD, Kecamatan, Kelurahan, dan Desa Pemerintah Kabupaten Sinjai berbasis Laravel 12.
 
 ## Prasyarat Sistem
 
@@ -41,7 +41,7 @@ Portal status publik dapat diakses melalui `http://localhost:8000`.
 
 Salin `.env.example` ke `.env` dan sesuaikan variabel berikut pada lingkungan produksi:
 
-- `APP_NAME="Monitoring Website Pemkab Sinjai"`
+- `APP_NAME="WebMon Sinjai"`
 - `APP_URL=https://webmon.sinjaikab.go.id`
 - `APP_ENV=production` dan `APP_DEBUG=false`
 - `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` untuk pengiriman notifikasi gangguan ke Telegram

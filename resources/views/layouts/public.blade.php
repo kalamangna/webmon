@@ -3,20 +3,35 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))</title>
-    <meta name="description" content="Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan keaktifan konten website resmi Pemerintah Kabupaten Sinjai.">
+    @php
+        $metaTitle = trim($__env->yieldContent('title')) ?: 'WebMon Sinjai — Monitoring Website Pemerintah Kabupaten Sinjai';
+        $metaDescription = trim($__env->yieldContent('meta_description')) ?: 'WebMon Sinjai: portal Diskominfo-SP Kabupaten Sinjai untuk memantau status, latensi, SSL, dan keaktifan website OPD, Kecamatan, Kelurahan, dan Desa.';
+        $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $metaRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow';
+    @endphp
+    <title>{{ $metaTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="{{ $metaRobots }}">
+    <meta name="author" content="Diskominfo-SP Kabupaten Sinjai">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
     <meta property="og:type" content="website">
-    <meta property="og:site_name" content="{{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}">
-    <meta property="og:title" content="@yield('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))">
-    <meta property="og:description" content="Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan keaktifan konten website resmi Pemerintah Kabupaten Sinjai.">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:locale" content="id_ID">
+    <meta property="og:site_name" content="{{ config('app.name', 'WebMon Sinjai') }}">
+    <meta property="og:title" content="{{ $metaTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:image" content="{{ asset('meta.png') }}">
+    <meta property="og:image:width" content="1640">
+    <meta property="og:image:height" content="924">
+    <meta property="og:image:alt" content="{{ config('app.name', 'WebMon Sinjai') }}">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="@yield('title', config('app.name', 'Monitoring Website Pemkab Sinjai'))">
-    <meta name="twitter:description" content="Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan keaktifan konten website resmi Pemerintah Kabupaten Sinjai.">
+    <meta name="twitter:title" content="{{ $metaTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
     <meta name="twitter:image" content="{{ asset('meta.png') }}">
+    @stack('head')
     <script>
         (() => {
             const saved = localStorage.getItem('webmon_theme');
@@ -31,7 +46,7 @@
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
-            <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600">
                 <img
                     src="{{ asset('logo.png') }}"
                     alt="Logo Pemerintah Kabupaten Sinjai"
@@ -39,10 +54,10 @@
                 >
                 <span class="flex min-w-0 flex-col">
                     <span class="truncate text-base font-bold leading-tight tracking-tight text-slate-900 sm:text-lg dark:text-white">
-                        {{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}
+                        {{ config('app.name', 'WebMon Sinjai') }}
                     </span>
                     <span class="truncate text-xs text-slate-500 dark:text-slate-400">
-                        Status Layanan Website OPD, Kecamatan, Kelurahan, dan Desa
+                        Monitoring Website Pemerintah Kabupaten Sinjai
                     </span>
                 </span>
             </a>
@@ -51,7 +66,7 @@
                 id="theme-toggle"
                 type="button"
                 aria-label="Ubah tema tampilan"
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
                 <svg id="theme-icon-sun" class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
@@ -70,8 +85,8 @@
 
     <footer class="mt-12 border-t border-slate-200 bg-white py-6 dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
-            <span>{{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}</span>
-            <span>Diskominfo-SP • Pemerintah Kabupaten Sinjai</span>
+            <span>{{ config('app.name', 'WebMon Sinjai') }}</span>
+            <span>Diskominfo-SP Kabupaten Sinjai</span>
         </div>
     </footer>
 

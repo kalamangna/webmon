@@ -2,6 +2,14 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.6] - 2026-12-05
+
+### Ditambahkan
+- **Meta Tag Dinamis, Sitemap, dan Robots**: Menambahkan `meta_description`, `canonical`, dan `meta_robots` dinamis (`noindex, follow` pada hasil filter), `JSON-LD` (`WebSite` dan `GovernmentOrganization`), `SitemapController` (`/sitemap.xml`), serta pembaruan `public/robots.txt`.
+
+### Diubah
+- **Branding WebMon Sinjai**: Mengubah nama aplikasi menjadi `WebMon Sinjai` (`Monitoring Website Pemerintah Kabupaten Sinjai`), menyeragamkan entitas pengelola `Diskominfo-SP Kabupaten Sinjai`, serta memperbarui warna aksen antarmuka dan `theme-color` ke palet biru resmi (`#2563eb`).
+
 ## [1.1.5] - 2026-12-05
 
 ### Diperbaiki

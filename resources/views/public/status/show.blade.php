@@ -1,6 +1,18 @@
 @extends('layouts.public')
 
-@section('title', $website['name'].' - '.config('app.name', 'Monitoring Website Pemkab Sinjai'))
+@php
+    $statusText = match ($website['current_status']) {
+        'online' => 'Online',
+        'degraded' => 'Lambat',
+        'offline' => 'Gangguan',
+        'unregistered' => 'Belum Aktif',
+        default => 'Belum Dicek',
+    };
+@endphp
+
+@section('title', $website['name'].' - '.config('app.name', 'WebMon Sinjai'))
+@section('canonical', route('status.show', $website['slug']))
+@section('meta_description', "Status {$statusText} untuk {$website['name']} di domain {$website['domain']} pada WebMon Sinjai. Terpantau {$website['posts_30d']} artikel dalam 30 hari terakhir.")
 
 @section('content')
     @php
@@ -17,7 +29,7 @@
         <div>
             <a
                 href="{{ route('status.index') }}"
-                class="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
                 Kembali ke Daftar Status
             </a>
@@ -34,7 +46,7 @@
             href="{{ $website['url'] }}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex h-10 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 sm:w-auto"
+            class="inline-flex h-10 w-full items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:w-auto"
         >
             Buka Website
         </a>
