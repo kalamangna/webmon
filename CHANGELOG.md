@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.3] - 2026-12-05
+
+### Diperbaiki
+- **Perapian Dropdown Filter Portal Publik**: Menyeragamkan gaya `select` dengan ikon panah konsisten dan memfilter pilihan wilayah sesuai kategori aktif.
+
 ## [1.1.2] - 2026-12-05
 
 ### Ditambahkan

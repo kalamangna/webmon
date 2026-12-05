@@ -86,12 +86,12 @@
                 >
             </div>
 
-            <div>
+            <div class="relative">
                 <label for="region" class="sr-only">Filter wilayah</label>
                 <select
                     id="region"
                     name="region"
-                    class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="">Semua Wilayah</option>
                     @foreach ($regions as $regionOption)
@@ -100,14 +100,17 @@
                         </option>
                     @endforeach
                 </select>
+                <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
             </div>
 
-            <div>
+            <div class="relative">
                 <label for="status" class="sr-only">Filter status koneksi</label>
                 <select
                     id="status"
                     name="status"
-                    class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                    class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="all" @selected($filters['status'] === 'all')>Semua Status</option>
                     <option value="online" @selected($filters['status'] === 'online')>Online</option>
@@ -115,6 +118,9 @@
                     <option value="offline" @selected($filters['status'] === 'offline')>Gangguan</option>
                     <option value="unregistered" @selected($filters['status'] === 'unregistered')>Belum Aktif</option>
                 </select>
+                <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
             </div>
 
             <div class="flex items-center gap-2">

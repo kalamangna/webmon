@@ -72,6 +72,7 @@ class PublicStatusController extends Controller
         ];
 
         $regions = $allWebsites
+            ->when(in_array($category, ['opd', 'kecamatan', 'kelurahan', 'desa'], true), fn ($collection) => $collection->where('category', $category))
             ->pluck('parent_region')
             ->filter()
             ->unique()
