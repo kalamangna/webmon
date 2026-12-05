@@ -20,6 +20,7 @@ class Website extends Model
         'url',
         'api_key',
         'is_active',
+        'is_waf_protected',
         'current_status',
         'consecutive_failures',
         'last_http_code',
@@ -50,6 +51,7 @@ class Website extends Model
 
     protected $casts = [
         'is_active' => 'boolean',
+        'is_waf_protected' => 'boolean',
         'debug_mode_detected' => 'boolean',
         'consecutive_failures' => 'integer',
         'last_checked_at' => 'datetime',

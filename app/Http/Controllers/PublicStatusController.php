@@ -55,6 +55,7 @@ class PublicStatusController extends Controller
         $summary = [
             'total' => $allWebsites->count(),
             'online' => $allWebsites->where('current_status', 'online')->count(),
+            'waf_protected' => $allWebsites->where('current_status', 'waf_protected')->count(),
             'degraded' => $allWebsites->where('current_status', 'degraded')->count(),
             'offline' => $allWebsites->where('current_status', 'offline')->count(),
             'unregistered' => $allWebsites->where('current_status', 'unregistered')->count(),
@@ -76,7 +77,7 @@ class PublicStatusController extends Controller
             $websitesQuery->where('category', $category);
         }
 
-        if (in_array($status, ['online', 'degraded', 'offline', 'unregistered'], true)) {
+        if (in_array($status, ['online', 'waf_protected', 'degraded', 'offline', 'unregistered'], true)) {
             $websitesQuery->where('current_status', $status);
         }
 
@@ -89,7 +90,7 @@ class PublicStatusController extends Controller
         }
 
         $websites = $websitesQuery
-            ->orderByRaw("CASE current_status WHEN 'offline' THEN 1 WHEN 'degraded' THEN 2 WHEN 'online' THEN 3 WHEN 'unregistered' THEN 4 ELSE 5 END")
+            ->orderByRaw("CASE current_status WHEN 'offline' THEN 1 WHEN 'degraded' THEN 2 WHEN 'online' THEN 3 WHEN 'waf_protected' THEN 4 WHEN 'unregistered' THEN 5 ELSE 6 END")
             ->orderBy('name')
             ->get();
 

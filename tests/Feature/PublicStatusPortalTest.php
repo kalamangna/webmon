@@ -136,6 +136,23 @@ class PublicStatusPortalTest extends TestCase
             ->assertSee('Belum Aktif')
             ->assertSee('<meta name="robots" content="noindex, follow">', false);
 
+        Website::create([
+            'name' => 'Desa Biji Nangka',
+            'slug' => 'desa-biji-nangka',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Borong',
+            'domain' => 'bijinangka.desa.id',
+            'url' => 'https://bijinangka.desa.id',
+            'current_status' => 'waf_protected',
+            'is_active' => true,
+            'is_waf_protected' => true,
+        ]);
+
+        $this->get('/?status=waf_protected')
+            ->assertStatus(200)
+            ->assertSee('Desa Biji Nangka')
+            ->assertSee('Dilindungi WAF');
+
         $this->get('/sitemap.xml')
             ->assertStatus(200)
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')

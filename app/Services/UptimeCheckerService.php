@@ -157,14 +157,22 @@ class UptimeCheckerService
                 'days_left' => $website->ssl_days_left,
             ];
 
+        $isWafResponse = $website->is_waf_protected && $httpCode === 503;
+        if ($isWafResponse) {
+            $isOnline = true;
+            $errorMessage = null;
+        }
+
         $previousStatus = $website->current_status;
         $consecutiveFailures = $isOnline ? 0 : ((int) $website->consecutive_failures + 1);
 
         if (! $isOnline) {
-            // Hindari false-positive dari gangguan sesaat: butuh 2x gagal beruntun untuk status offline
+            // Hindari false-positive dari gangguan sesaat: butuh 3x gagal beruntun untuk status offline
             $currentStatus = ($consecutiveFailures >= self::CONSECUTIVE_FAILURE_THRESHOLD || $previousStatus === 'offline')
                 ? 'offline'
                 : 'degraded';
+        } elseif ($isWafResponse) {
+            $currentStatus = 'waf_protected';
         } elseif ($responseTimeMs > 4000 || ($sslInfo['days_left'] !== null && $sslInfo['days_left'] <= 7)) {
             $currentStatus = 'degraded';
         } else {

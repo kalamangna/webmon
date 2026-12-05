@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.2.0] - 2026-12-06
+
+### Ditambahkan
+- **Dukungan Status `Dilindungi WAF`**: Menambahkan kolom `is_waf_protected` pada tabel `websites`, penanganan respons `HTTP 503` WAF pada `UptimeCheckerService`, serta filter dan badge `Dilindungi WAF` pada portal publik (`PublicStatusController`, `index.blade.php`, `show.blade.php`).
+
 ## [1.1.10] - 2026-12-06
 
 ### Diperbaiki

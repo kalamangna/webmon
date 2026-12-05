@@ -240,4 +240,35 @@ class WebsiteMonitoringTest extends TestCase
         $this->artisan('pantau:prune-logs')->assertExitCode(0);
         $this->assertEquals(1, $siteA->uptimeLogs()->count());
     }
+
+    public function test_uptime_checker_marks_waf_protected_503_as_waf_protected_without_alert(): void
+    {
+        Notification::fake();
+
+        Http::fake([
+            'https://bijinangka.desa.id*' => Http::response('Checking browser', 503),
+        ]);
+
+        $website = Website::create([
+            'name' => 'Desa Biji Nangka',
+            'slug' => 'desa-biji-nangka',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Borong',
+            'domain' => 'bijinangka.desa.id',
+            'url' => 'https://bijinangka.desa.id',
+            'is_active' => true,
+            'is_waf_protected' => true,
+        ]);
+
+        $result = (new UptimeCheckerService)->check($website);
+
+        $this->assertEquals('waf_protected', $result['status']);
+        $this->assertEquals('waf_protected', $website->fresh()->current_status);
+        $this->assertDatabaseHas('uptime_logs', [
+            'website_id' => $website->id,
+            'is_online' => true,
+            'http_status' => 503,
+        ]);
+        Notification::assertNothingSent();
+    }
 }

@@ -50,8 +50,14 @@
 
         <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Online</p>
-            <p class="mt-1.5 text-xl font-bold text-emerald-600 sm:mt-2 sm:text-2xl dark:text-emerald-400">{{ $summary['online'] }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Dapat diakses normal</p>
+            <p class="mt-1.5 text-xl font-bold text-emerald-600 sm:mt-2 sm:text-2xl dark:text-emerald-400">{{ $summary['online'] + $summary['waf_protected'] }}</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                @if ($summary['waf_protected'] > 0)
+                    Termasuk {{ $summary['waf_protected'] }} dilindungi WAF
+                @else
+                    Dapat diakses normal
+                @endif
+            </p>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -122,6 +128,7 @@
                 >
                     <option value="all" @selected($filters['status'] === 'all')>Semua Status</option>
                     <option value="online" @selected($filters['status'] === 'online')>Online</option>
+                    <option value="waf_protected" @selected($filters['status'] === 'waf_protected')>Dilindungi WAF</option>
                     <option value="degraded" @selected($filters['status'] === 'degraded')>Lambat</option>
                     <option value="offline" @selected($filters['status'] === 'offline')>Gangguan</option>
                     <option value="unregistered" @selected($filters['status'] === 'unregistered')>Belum Aktif</option>
@@ -169,6 +176,7 @@
                     @php
                         $statusBadge = match ($website->current_status) {
                             'online' => ['label' => 'Online', 'class' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
+                            'waf_protected' => ['label' => 'Dilindungi WAF', 'class' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'],
                             'degraded' => ['label' => 'Lambat', 'class' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
                             'offline' => ['label' => 'Gangguan', 'class' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'],
                             'unregistered' => ['label' => 'Belum Aktif', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
@@ -251,6 +259,7 @@
                             @php
                                 $statusBadge = match ($website->current_status) {
                                     'online' => ['label' => 'Online', 'class' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
+                                    'waf_protected' => ['label' => 'Dilindungi WAF', 'class' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'],
                                     'degraded' => ['label' => 'Lambat', 'class' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
                                     'offline' => ['label' => 'Gangguan', 'class' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'],
                                     'unregistered' => ['label' => 'Belum Aktif', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
