@@ -30,18 +30,18 @@
 </head>
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
-            <a href="{{ route('status.index') }}" class="flex items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
+        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
+            <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-emerald-600">
                 <img
                     src="{{ asset('logo.png') }}"
                     alt="Logo Pemerintah Kabupaten Sinjai"
-                    class="h-10 w-auto shrink-0 object-contain"
+                    class="h-9 w-auto shrink-0 object-contain sm:h-10"
                 >
-                <span class="flex flex-col">
-                    <span class="text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                <span class="flex min-w-0 flex-col">
+                    <span class="truncate text-base font-bold leading-tight tracking-tight text-slate-900 sm:text-lg dark:text-white">
                         {{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}
                     </span>
-                    <span class="text-xs text-slate-500 dark:text-slate-400">
+                    <span class="truncate text-xs text-slate-500 dark:text-slate-400">
                         Status Layanan Website OPD, Kecamatan, Kelurahan, dan Desa
                     </span>
                 </span>
@@ -51,7 +51,7 @@
                 id="theme-toggle"
                 type="button"
                 aria-label="Ubah tema tampilan"
-                class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
                 <svg id="theme-icon-sun" class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                     <circle cx="12" cy="12" r="4" />
@@ -71,7 +71,7 @@
     <footer class="mt-12 border-t border-slate-200 bg-white py-6 dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
             <span>{{ config('app.name', 'Monitoring Website Pemkab Sinjai') }}</span>
-            <span>Pemerintah Kabupaten Sinjai</span>
+            <span>Diskominfo-SP • Pemerintah Kabupaten Sinjai</span>
         </div>
     </footer>
 

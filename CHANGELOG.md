@@ -2,6 +2,12 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.5] - 2026-12-05
+
+### Diperbaiki
+- **Responsivitas Mobile dan Tablet**: Menambahkan tata letak ringkasan vertikal pada layar ponsel, gulir horizontal tab kategori, grid filter `md:grid-cols-12`, serta header responsif pada `public.blade.php`, `index.blade.php`, dan `show.blade.php`.
+- **Footer Portal Publik**: Menambahkan identitas `Diskominfo-SP` pada footer `public.blade.php`.
+
 ## [1.1.4] - 2026-12-05
 
 ### Ditambahkan

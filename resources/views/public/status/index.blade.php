@@ -13,30 +13,30 @@
         ];
     @endphp
 
-    <section aria-label="Ringkasan Status" class="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+    <section aria-label="Ringkasan Status" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Website Terpantau</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ $summary['total'] }}</p>
+            <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['total'] }}</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Instansi dan wilayah aktif</p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Online</p>
-            <p class="mt-2 text-2xl font-bold text-emerald-600 dark:text-emerald-400">{{ $summary['online'] }}</p>
+            <p class="mt-1.5 text-xl font-bold text-emerald-600 sm:mt-2 sm:text-2xl dark:text-emerald-400">{{ $summary['online'] }}</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Dapat diakses normal</p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Perhatian</p>
-            <p class="mt-2 text-2xl font-bold text-rose-600 dark:text-rose-400">{{ $summary['degraded'] + $summary['offline'] }}</p>
+            <p class="mt-1.5 text-xl font-bold text-rose-600 sm:mt-2 sm:text-2xl dark:text-rose-400">{{ $summary['degraded'] + $summary['offline'] }}</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat, {{ $summary['unregistered'] }} belum aktif
             </p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+        <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Latensi</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ $summary['avg_latency_ms'] }} ms</p>
+            <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['avg_latency_ms'] }} ms</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 @if ($summary['last_checked_at'])
                     Pembaruan {{ \Illuminate\Support\Carbon::parse($summary['last_checked_at'])->setTimezone('Asia/Makassar')->translatedFormat('d M Y, H:i') }} WITA
@@ -47,7 +47,7 @@
         </div>
     </section>
 
-    <section class="mt-6 flex flex-wrap gap-2" aria-label="Filter Kategori Instansi">
+    <section class="mt-6 flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0" aria-label="Filter Kategori Instansi">
         @foreach ($categoryLabels as $key => $label)
             @php
                 $isActiveTab = $filters['category'] === $key;
@@ -59,7 +59,7 @@
             @endphp
             <a
                 href="{{ route('status.index', $tabParams) }}"
-                class="inline-flex h-10 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-600 {{ $isActiveTab ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' }}"
+                class="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-4 text-sm font-medium transition focus:outline-none focus:ring-2 focus:ring-emerald-600 {{ $isActiveTab ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800' }}"
             >
                 <span>{{ $label }}</span>
                 <span class="rounded-full px-2 py-0.5 text-xs {{ $isActiveTab ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' }}">
@@ -70,10 +70,10 @@
     </section>
 
     <section class="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <form method="GET" action="{{ route('status.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <form method="GET" action="{{ route('status.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12">
             <input type="hidden" name="category" value="{{ $filters['category'] }}">
 
-            <div class="lg:col-span-2">
+            <div class="sm:col-span-2 md:col-span-6">
                 <label for="search" class="sr-only">Cari nama instansi atau domain</label>
                 <input
                     id="search"
@@ -85,7 +85,7 @@
                 >
             </div>
 
-            <div class="relative">
+            <div class="relative md:col-span-3">
                 <label for="status" class="sr-only">Filter status koneksi</label>
                 <select
                     id="status"
@@ -103,7 +103,7 @@
                 </svg>
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 md:col-span-3">
                 <button
                     type="submit"
                     class="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
@@ -136,7 +136,76 @@
                 </div>
             </div>
         @else
-            <div class="overflow-x-auto">
+            <div class="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+                @foreach ($websites as $website)
+                    @php
+                        $statusBadge = match ($website->current_status) {
+                            'online' => ['label' => 'Online', 'class' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
+                            'degraded' => ['label' => 'Lambat', 'class' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
+                            'offline' => ['label' => 'Gangguan', 'class' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'],
+                            'unregistered' => ['label' => 'Belum Aktif', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
+                            default => ['label' => 'Belum Dicek', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
+                        };
+
+                        $categoryText = match ($website->category) {
+                            'opd' => 'OPD',
+                            'kecamatan' => 'Kecamatan',
+                            'kelurahan' => 'Kelurahan',
+                            'desa' => 'Desa',
+                            default => ucfirst($website->category),
+                        };
+                    @endphp
+                    <div class="p-4">
+                        <div class="flex items-start justify-between gap-3">
+                            <div class="min-w-0">
+                                <div class="font-medium text-slate-900 dark:text-white">{{ $website->name }}</div>
+                                <div class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $website->domain }}</div>
+                            </div>
+                            <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusBadge['class'] }}">
+                                {{ $statusBadge['label'] }}
+                            </span>
+                        </div>
+
+                        <dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                            <div>
+                                <dt class="text-slate-500 dark:text-slate-400">Kategori</dt>
+                                <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{{ $categoryText }}</dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500 dark:text-slate-400">Latensi</dt>
+                                <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
+                                    {{ $website->last_response_time_ms !== null ? round($website->last_response_time_ms).' ms' : '-' }}
+                                </dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500 dark:text-slate-400">SSL</dt>
+                                <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
+                                    {{ $website->ssl_days_left !== null ? $website->ssl_days_left.' hari' : '-' }}
+                                </dd>
+                            </div>
+                        </dl>
+
+                        <div class="mt-3 grid grid-cols-2 gap-2">
+                            <a
+                                href="{{ route('status.show', $website->slug) }}"
+                                class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                            >
+                                Lihat Riwayat
+                            </a>
+                            <a
+                                href="{{ $website->url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-3 text-xs font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                            >
+                                Buka Website
+                            </a>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+
+            <div class="hidden overflow-x-auto md:block">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
                     <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         <tr>
@@ -144,8 +213,8 @@
                             <th scope="col" class="px-4 py-3">Kategori</th>
                             <th scope="col" class="px-4 py-3">Status</th>
                             <th scope="col" class="px-4 py-3">Latensi</th>
-                            <th scope="col" class="px-4 py-3">Sertifikat SSL</th>
-                            <th scope="col" class="px-4 py-3">Berita 30 Hari</th>
+                            <th scope="col" class="px-4 py-3 hidden lg:table-cell">Sertifikat SSL</th>
+                            <th scope="col" class="px-4 py-3 hidden lg:table-cell">Berita 30 Hari</th>
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -191,7 +260,7 @@
                                         <span class="text-slate-400">-</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">
                                     @if ($website->ssl_days_left !== null)
                                         <span class="text-sm {{ $website->ssl_days_left <= 14 ? 'font-semibold text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-300' }}">
                                             {{ $website->ssl_days_left }} hari
@@ -200,7 +269,7 @@
                                         <span class="text-slate-400">-</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap">
+                                <td class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">
                                     <div class="text-slate-800 dark:text-slate-200">{{ $website->posts_30d }} artikel</div>
                                     @if ($website->latest_post_at)
                                         <div class="text-xs text-slate-500 dark:text-slate-400">

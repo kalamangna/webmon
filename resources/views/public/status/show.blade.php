@@ -13,7 +13,7 @@
         };
     @endphp
 
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
             <a
                 href="{{ route('status.index') }}"
@@ -21,7 +21,7 @@
             >
                 Kembali ke Daftar Status
             </a>
-            <h1 class="mt-4 text-2xl font-bold text-slate-900 dark:text-white">{{ $website['name'] }}</h1>
+            <h1 class="mt-4 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">{{ $website['name'] }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {{ $website['domain'] }}
                 @if (! empty($website['parent_region']))
@@ -34,13 +34,13 @@
             href="{{ $website['url'] }}"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex h-10 items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600"
+            class="inline-flex h-10 w-full items-center justify-center rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white transition hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-600 sm:w-auto"
         >
             Buka Website
         </a>
     </div>
 
-    <section class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <section class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Saat Ini</p>
             <div class="mt-2">
