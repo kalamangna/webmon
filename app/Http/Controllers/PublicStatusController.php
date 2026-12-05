@@ -39,7 +39,10 @@ class PublicStatusController extends Controller
         $status = (string) $request->query('status', 'all');
         $search = trim((string) $request->query('search', ''));
 
-        $baseQuery = Website::query()->where('is_active', true);
+        $baseQuery = Website::query()->where(function ($query) {
+            $query->where('is_active', true)
+                ->orWhere('current_status', 'unregistered');
+        });
 
         $allWebsites = (clone $baseQuery)->get([
             'id',
@@ -55,6 +58,7 @@ class PublicStatusController extends Controller
             'online' => $allWebsites->where('current_status', 'online')->count(),
             'degraded' => $allWebsites->where('current_status', 'degraded')->count(),
             'offline' => $allWebsites->where('current_status', 'offline')->count(),
+            'unregistered' => $allWebsites->where('current_status', 'unregistered')->count(),
             'avg_latency_ms' => round((float) ($allWebsites->whereNotNull('last_response_time_ms')->avg('last_response_time_ms') ?? 0)),
             'last_checked_at' => $allWebsites->max('last_checked_at'),
         ];
@@ -84,7 +88,7 @@ class PublicStatusController extends Controller
             $websitesQuery->where('parent_region', $region);
         }
 
-        if (in_array($status, ['online', 'degraded', 'offline'], true)) {
+        if (in_array($status, ['online', 'degraded', 'offline', 'unregistered'], true)) {
             $websitesQuery->where('current_status', $status);
         }
 
@@ -97,7 +101,7 @@ class PublicStatusController extends Controller
         }
 
         $websites = $websitesQuery
-            ->orderByRaw("CASE current_status WHEN 'offline' THEN 1 WHEN 'degraded' THEN 2 WHEN 'online' THEN 3 ELSE 4 END")
+            ->orderByRaw("CASE current_status WHEN 'offline' THEN 1 WHEN 'degraded' THEN 2 WHEN 'online' THEN 3 WHEN 'unregistered' THEN 4 ELSE 5 END")
             ->orderBy('name')
             ->get();
 
@@ -120,7 +124,7 @@ class PublicStatusController extends Controller
      */
     public function show(Website $website): View
     {
-        abort_unless($website->is_active, 404);
+        abort_unless($website->is_active || $website->current_status === 'unregistered', 404);
 
         $recentLogs = $website->uptimeLogs()
             ->select(['id', 'website_id', 'is_online', 'http_status', 'response_time_ms', 'checked_at'])

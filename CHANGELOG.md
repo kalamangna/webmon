@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.2] - 2026-12-05
+
+### Ditambahkan
+- **Dukungan Status `Belum Aktif` pada Portal Publik**: Menampilkan domain desa yang belum teregistrasi (`current_status = unregistered`, `is_active = false`) di portal status publik tanpa membebani penjadwalan ping HTTP berkala.
+
 ## [1.1.1] - 2026-12-05
 
 ### Dihapus

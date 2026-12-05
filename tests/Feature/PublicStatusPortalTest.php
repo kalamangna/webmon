@@ -118,6 +118,22 @@ class PublicStatusPortalTest extends TestCase
             ->assertSee('100%');
 
         $this->get('/status/domain-nonaktif')->assertStatus(404);
+
+        Website::create([
+            'name' => 'Desa Bonto Katute',
+            'slug' => 'desa-bonto-katute',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Borong',
+            'domain' => 'bontokatute.desa.id',
+            'url' => 'https://bontokatute.desa.id',
+            'current_status' => 'unregistered',
+            'is_active' => false,
+        ]);
+
+        $this->get('/?status=unregistered')
+            ->assertStatus(200)
+            ->assertSee('Desa Bonto Katute')
+            ->assertSee('Belum Aktif');
     }
 
     public function test_website_seeder_populates_all_kelurahan_and_desa(): void
