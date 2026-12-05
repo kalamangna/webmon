@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.8] - 2026-12-06
+
+### Diperbaiki
+- **Header & Notifikasi Telegram Ringkas**: Mengubah subjudul di samping logo menjadi `Monitoring Website` pada `public.blade.php` serta meringkas format pesan Telegram menjadi 3 baris padat pada `CsirtIncidentNotification`, `UptimeCheckerService`, dan `TelemetrySyncService`.
+
 ## [1.1.7] - 2026-12-05
 
 ### Diperbaiki

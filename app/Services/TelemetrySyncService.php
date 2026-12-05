@@ -111,7 +111,7 @@ class TelemetrySyncService
 
             // Deteksi Peringatan: APP_DEBUG aktif di production
             if ($debugMode) {
-                $debugMsg = "{$website->domain} menjalankan APP_DEBUG aktif di produksi.";
+                $debugMsg = "{$website->domain} • APP_DEBUG=true";
                 $debugAlert = IncidentAlert::firstOrCreate(
                     [
                         'website_id' => $website->id,
@@ -129,7 +129,7 @@ class TelemetrySyncService
                     try {
                         Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
                             ->notify(new CsirtIncidentNotification(
-                                title: "Mode Debug Aktif: {$website->name}",
+                                title: "Debug Aktif: {$website->name}",
                                 message: $debugMsg,
                                 severity: 'critical',
                                 url: $website->url
@@ -153,7 +153,7 @@ class TelemetrySyncService
                 $lastBackupWita = $latestBackupAt
                     ? $latestBackupAt->copy()->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA'
                     : '-';
-                $backupMsg = "{$website->domain} belum mencadangkan basis data lebih dari 28 jam (terakhir: {$lastBackupWita}).";
+                $backupMsg = "{$website->domain} • > 28 jam, terakhir {$lastBackupWita}";
 
                 $backupAlert = IncidentAlert::firstOrCreate(
                     [

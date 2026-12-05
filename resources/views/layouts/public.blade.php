@@ -59,7 +59,7 @@
                         {{ config('app.name', 'WebMon Sinjai') }}
                     </span>
                     <span class="truncate text-xs text-slate-500 dark:text-slate-400">
-                        Monitoring Website Pemerintah Kabupaten Sinjai
+                        Monitoring Website
                     </span>
                 </span>
             </a>
