@@ -10,9 +10,14 @@
     };
 @endphp
 
+@php
+    $hasArticleTelemetry = $website['posts_30d'] > 0 || ($website['total_posts'] ?? 0) > 0 || $website['latest_post_at'] !== null;
+    $articleDesc = $hasArticleTelemetry ? " Tercatat {$website['posts_30d']} artikel dalam 30 hari terakhir." : '';
+@endphp
+
 @section('title', $website['name'].' — '.config('app.name', 'WebMon Sinjai'))
 @section('canonical', route('status.show', $website['slug']))
-@section('meta_description', "Status {$statusText} {$website['name']} di {$website['domain']}. Tercatat {$website['posts_30d']} artikel dalam 30 hari terakhir.")
+@section('meta_description', "Status {$statusText} {$website['name']} di {$website['domain']}.{$articleDesc}")
 
 @section('content')
     @php
@@ -87,9 +92,11 @@
     <section class="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-semibold text-slate-900 dark:text-white">Riwayat Pemeriksaan Terakhir</h2>
-            <span class="text-xs text-slate-500 dark:text-slate-400">
-                Berita 30 hari terakhir: {{ $website['posts_30d'] }} artikel
-            </span>
+            @if ($hasArticleTelemetry)
+                <span class="text-xs text-slate-500 dark:text-slate-400">
+                    Berita 30 hari terakhir: {{ $website['posts_30d'] }} artikel
+                </span>
+            @endif
         </div>
 
         @if ($recentLogs->isEmpty())
@@ -98,7 +105,7 @@
             <div class="mt-4 flex flex-wrap gap-1" aria-label="Visualisasi status pemeriksaan terakhir">
                 @foreach ($recentLogs->reverse() as $log)
                     <span
-                        title="{{ $log->checked_at->setTimezone('Asia/Makassar')->translatedFormat('d M Y, H:i') }} WITA"
+                        title="{{ $log->checked_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA"
                         class="h-6 w-2 rounded-sm {{ $log->is_online ? 'bg-emerald-500' : 'bg-rose-500' }}"
                     ></span>
                 @endforeach
@@ -118,7 +125,7 @@
                         @foreach ($recentLogs as $log)
                             <tr>
                                 <td class="px-4 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-300">
-                                    {{ $log->checked_at->setTimezone('Asia/Makassar')->translatedFormat('d M Y, H:i') }} WITA
+                                    {{ $log->checked_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA
                                 </td>
                                 <td class="px-4 py-2.5 whitespace-nowrap">
                                     <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $log->is_online ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300' }}">

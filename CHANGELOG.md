@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.10] - 2026-12-06
+
+### Diperbaiki
+- **Format Bulan Indonesia & Tampilan Non-Telemetri**: Menambahkan `locale('id')` pada seluruh tampilan tanggal di `index.blade.php` dan `show.blade.php`, mengubah default `locale` di `config/app.php` ke `id`, serta menampilkan `-` untuk kolom berita pada website yang tidak memiliki endpoint telemetri.
+
 ## [1.1.9] - 2026-12-06
 
 ### Diperbaiki

@@ -15,7 +15,7 @@ return [
 
     'name' => env('APP_NAME', 'WebMon Sinjai'),
 
-    'version' => '1.1.9',
+    'version' => '1.1.10',
 
     /*
     |--------------------------------------------------------------------------
@@ -80,7 +80,7 @@ return [
     |
     */
 
-    'locale' => env('APP_LOCALE', 'en'),
+    'locale' => env('APP_LOCALE', 'id'),
 
     'fallback_locale' => env('APP_FALLBACK_LOCALE', 'en'),
 

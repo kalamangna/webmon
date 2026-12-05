@@ -67,7 +67,7 @@
             <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['avg_latency_ms'] }} ms</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 @if ($summary['last_checked_at'])
-                    Pembaruan {{ \Illuminate\Support\Carbon::parse($summary['last_checked_at'])->setTimezone('Asia/Makassar')->translatedFormat('d M Y, H:i') }} WITA
+                    Pembaruan {{ \Illuminate\Support\Carbon::parse($summary['last_checked_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA
                 @else
                     Belum ada pemeriksaan
                 @endif
@@ -298,11 +298,15 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">
-                                    <div class="text-slate-800 dark:text-slate-200">{{ $website->posts_30d }} artikel</div>
-                                    @if ($website->latest_post_at)
-                                        <div class="text-xs text-slate-500 dark:text-slate-400">
-                                            Terakhir {{ $website->latest_post_at->setTimezone('Asia/Makassar')->translatedFormat('d M Y') }}
-                                        </div>
+                                    @if ($website->posts_30d > 0 || $website->total_posts > 0 || $website->latest_post_at !== null)
+                                        <div class="text-slate-800 dark:text-slate-200">{{ $website->posts_30d }} artikel</div>
+                                        @if ($website->latest_post_at)
+                                            <div class="text-xs text-slate-500 dark:text-slate-400">
+                                                Terakhir {{ $website->latest_post_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                            </div>
+                                        @endif
+                                    @else
+                                        <span class="text-slate-400">-</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-right">

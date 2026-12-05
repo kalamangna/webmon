@@ -26,6 +26,7 @@ class PublicStatusController extends Controller
         'ssl_days_left',
         'ssl_expires_at',
         'posts_30d',
+        'total_posts',
         'latest_post_at',
     ];
 
