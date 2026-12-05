@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.1.9] - 2026-12-06
+
+### Diperbaiki
+- **Struktur Notifikasi Telegram**: Memisahkan kembali bagian header, isi, dan footer 2 baris pada `CsirtIncidentNotification`.
+
 ## [1.1.8] - 2026-12-06
 
 ### Diperbaiki

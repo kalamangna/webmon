@@ -39,9 +39,10 @@ class CsirtIncidentNotification extends Notification
         $safeMessage = e($this->message);
         $safeAppName = e($appName);
 
-        $content = "{$emoji} <b>{$safeTitle}</b>\n";
+        $content = "{$emoji} <b>{$safeTitle}</b>\n\n";
         $content .= "{$safeMessage}\n\n";
-        $content .= "🏛️ <b>{$safeAppName}</b> • <i>{$witaTime}</i>";
+        $content .= "🏛️ <b>{$safeAppName}</b>\n";
+        $content .= "<i>🕒 {$witaTime}</i>";
 
         $telegramMessage = TelegramMessage::create()
             ->to(config('services.telegram-bot-api.chat_id'))
