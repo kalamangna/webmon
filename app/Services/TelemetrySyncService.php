@@ -25,7 +25,7 @@ class TelemetrySyncService
             $req = Http::timeout(15)
                 ->connectTimeout(5)
                 ->withHeaders([
-                    'User-Agent' => 'PantauWeb/1.0 (+https://sinjaikab.go.id; CSIRT Sinjai)',
+                    'User-Agent' => 'WebMonSinjai/1.0 (+https://webmon.sinjaikab.go.id)',
                     'Accept' => 'application/json',
                 ]);
 
@@ -128,7 +128,7 @@ class TelemetrySyncService
                 try {
                     Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
                         ->notify(new CsirtIncidentNotification(
-                            title: "🚨 PERINGATAN KEAMANAN: {$website->name}",
+                            title: "PERINGATAN KEAMANAN: {$website->name}",
                             message: $debugMsg,
                             severity: 'critical',
                             url: $website->url
@@ -157,7 +157,7 @@ class TelemetrySyncService
                 try {
                     Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
                         ->notify(new CsirtIncidentNotification(
-                            title: "⚠️ PERINGATAN BACKUP: {$website->name}",
+                            title: "PERINGATAN BACKUP: {$website->name}",
                             message: $backupMsg,
                             severity: 'warning',
                             url: $website->url

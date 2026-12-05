@@ -1,6 +1,16 @@
-# Changelog - PANTAU WEB
+# Changelog - Monitoring Website Pemkab Sinjai
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
+
+## [1.1.0] - 2026-12-05
+
+### Ditambahkan
+- **Portal Status Publik (`/`) & Riwayat Uptime (`/status/{slug}`)**: Halaman status terbuka dengan ringkasan KPI, filter kategori (OPD, Kecamatan, Kelurahan, Desa), filter wilayah, pencarian domain/instansi, status koneksi, latensi, masa aktif SSL, dan keaktifan berita 30 hari terakhir tanpa mengekspos data sensitif internal.
+- **Pengecekan Uptime Paralel & Best Practice Scheduler**: `UptimeCheckerService::checkBatch()` menggunakan `Http::pool()` paralel, ambang 2x gagal beruntun sebelum mengirim alert Down, pemeriksaan SSL terjadwal harian, serta perintah `pantau:prune-logs` untuk memangkas log lebih dari 30 hari.
+- **Data Awal 13 Kelurahan & 7 Desa**: Pembaruan `WebsiteSeeder` dengan seluruh domain kelurahan dari `cms-kelurahan` dan desa dari `cms-desa`.
+
+### Diubah
+- **Identitas & Branding Aplikasi**: Mengubah nama aplikasi menjadi **Monitoring Website Pemkab Sinjai** (`webmon.sinjaikab.go.id`), panel admin Filament, User-Agent crawler, serta footer notifikasi Telegram.
 
 ## [1.0.0] - 2026-10-11
 

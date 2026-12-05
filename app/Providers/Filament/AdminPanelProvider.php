@@ -29,7 +29,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login(Login::class)
-            ->brandName('PANTAU WEB')
+            ->brandName('Monitoring Website Pemkab Sinjai')
             ->colors([
                 'primary' => Color::Emerald,
             ])

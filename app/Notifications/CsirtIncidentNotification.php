@@ -33,9 +33,11 @@ class CsirtIncidentNotification extends Notification
 
         $witaTime = now()->setTimezone('Asia/Makassar')->translatedFormat('d F Y, H:i').' WITA';
 
+        $appName = config('app.name', 'Monitoring Website Pemkab Sinjai');
+
         $content = "{$emoji} <b>{$this->title}</b>\n\n";
         $content .= "{$this->message}\n\n";
-        $content .= "🏛️ <b>CSIRT-SINJAIKAB • Tim Tanggap Insiden Siber Kabupaten Sinjai</b>\n";
+        $content .= "🏛️ <b>{$appName}</b>\n";
         $content .= "<i>🕒 {$witaTime}</i>";
 
         $telegramMessage = TelegramMessage::create()

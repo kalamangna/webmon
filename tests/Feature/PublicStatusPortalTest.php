@@ -1,0 +1,130 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Website;
+use Database\Seeders\WebsiteSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class PublicStatusPortalTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_public_status_portal_renders_safe_metrics_and_hides_sensitive_telemetry(): void
+    {
+        config(['app.name' => 'Monitoring Website Pemkab Sinjai']);
+
+        Website::create([
+            'name' => 'Desa Tompobulu',
+            'slug' => 'desa-tompobulu',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Bulupoddo',
+            'domain' => 'tompobulu.desa.id',
+            'url' => 'https://tompobulu.desa.id',
+            'api_key' => 'super-secret-token-should-never-leak',
+            'current_status' => 'online',
+            'last_http_code' => 200,
+            'last_response_time_ms' => 145,
+            'last_checked_at' => now(),
+            'ssl_days_left' => 60,
+            'posts_30d' => 7,
+            'backup_status' => 'overdue',
+            'cms_version' => '1.35.2',
+            'total_citizens' => 3456,
+            'is_active' => true,
+        ]);
+
+        $response = $this->get('/');
+
+        $response->assertStatus(200);
+        $response->assertSee('Monitoring Website Pemkab Sinjai');
+        $response->assertSee('Desa Tompobulu');
+        $response->assertSee('tompobulu.desa.id');
+        $response->assertSee('Online');
+        $response->assertSee('7 artikel');
+        $response->assertDontSee('super-secret-token-should-never-leak');
+        $response->assertDontSee('1.35.2');
+        $response->assertDontSee('3456');
+    }
+
+    public function test_public_status_portal_supports_category_and_search_filters(): void
+    {
+        Website::create([
+            'name' => 'Kelurahan Balangnipa',
+            'slug' => 'kel-balangnipa',
+            'category' => 'kelurahan',
+            'parent_region' => 'Kecamatan Sinjai Utara',
+            'domain' => 'balangnipa.sinjaikab.go.id',
+            'url' => 'https://balangnipa.sinjaikab.go.id',
+            'current_status' => 'online',
+            'is_active' => true,
+        ]);
+
+        Website::create([
+            'name' => 'Desa Panaikang',
+            'slug' => 'desa-panaikang',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Timur',
+            'domain' => 'panaikang.desa.id',
+            'url' => 'https://panaikang.desa.id',
+            'current_status' => 'offline',
+            'is_active' => true,
+        ]);
+
+        $response = $this->get('/?category=kelurahan&search=Balangnipa');
+
+        $response->assertStatus(200);
+        $response->assertSee('Kelurahan Balangnipa');
+        $response->assertDontSee('Desa Panaikang');
+    }
+
+    public function test_public_website_detail_page_renders_uptime_history_and_blocks_inactive(): void
+    {
+        $active = Website::create([
+            'name' => 'Kelurahan Bongki',
+            'slug' => 'kel-bongki',
+            'category' => 'kelurahan',
+            'parent_region' => 'Kecamatan Sinjai Utara',
+            'domain' => 'bongki.sinjaikab.go.id',
+            'url' => 'https://bongki.sinjaikab.go.id',
+            'current_status' => 'online',
+            'ssl_days_left' => 45,
+            'posts_30d' => 4,
+            'is_active' => true,
+        ]);
+
+        $active->uptimeLogs()->create([
+            'is_online' => true,
+            'http_status' => 200,
+            'response_time_ms' => 110,
+            'checked_at' => now(),
+        ]);
+
+        $inactive = Website::create([
+            'name' => 'Domain Nonaktif',
+            'slug' => 'domain-nonaktif',
+            'category' => 'opd',
+            'domain' => 'nonaktif.sinjaikab.go.id',
+            'url' => 'https://nonaktif.sinjaikab.go.id',
+            'is_active' => false,
+        ]);
+
+        $this->get('/status/kel-bongki')
+            ->assertStatus(200)
+            ->assertSee('Kelurahan Bongki')
+            ->assertSee('100%');
+
+        $this->get('/status/domain-nonaktif')->assertStatus(404);
+    }
+
+    public function test_website_seeder_populates_all_kelurahan_and_desa(): void
+    {
+        $this->seed(WebsiteSeeder::class);
+
+        $this->assertEquals(13, Website::where('category', 'kelurahan')->count());
+        $this->assertEquals(7, Website::where('category', 'desa')->count());
+        $this->assertDatabaseHas('websites', ['domain' => 'alehanuae.sinjaikab.go.id']);
+        $this->assertDatabaseHas('websites', ['domain' => 'alenangka.desa.id']);
+    }
+}

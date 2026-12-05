@@ -117,9 +117,19 @@ class WebsiteMonitoringTest extends TestCase
         ]);
 
         $service = new UptimeCheckerService;
-        $result = $service->check($website);
 
-        $this->assertEquals('offline', $result['status']);
+        // Kegagalan pertama tidak langsung memicu status offline/alert (anti false-positive)
+        $firstResult = $service->check($website);
+        $this->assertEquals('degraded', $firstResult['status']);
+        $this->assertDatabaseMissing('incident_alerts', [
+            'website_id' => $website->id,
+            'alert_type' => 'down',
+        ]);
+
+        // Kegagalan kedua beruntun baru memicu status offline dan incident alert
+        $website->refresh();
+        $secondResult = $service->check($website);
+        $this->assertEquals('offline', $secondResult['status']);
 
         $this->assertDatabaseHas('incident_alerts', [
             'website_id' => $website->id,
@@ -219,11 +229,61 @@ class WebsiteMonitoringTest extends TestCase
         $service = new UptimeCheckerService;
         $service->check($website);
 
+        Notification::assertNothingSent();
+
+        $website->refresh();
+        $service->check($website);
+
         Notification::assertSentOnDemand(
             CsirtIncidentNotification::class,
             function ($notification) {
                 return $notification->severity === 'critical';
             }
         );
+    }
+
+    public function test_uptime_checker_batch_runs_parallel_checks_and_prunes_old_logs(): void
+    {
+        Http::fake([
+            'https://diskominfo.sinjaikab.go.id*' => Http::response('OK', 200),
+            'https://tompobulu.desa.id*' => Http::response('OK', 200),
+        ]);
+
+        $siteA = Website::create([
+            'name' => 'Diskominfo',
+            'slug' => 'diskominfo',
+            'category' => 'opd',
+            'domain' => 'diskominfo.sinjaikab.go.id',
+            'url' => 'https://diskominfo.sinjaikab.go.id',
+            'ssl_checked_at' => now(),
+            'is_active' => true,
+        ]);
+
+        $siteB = Website::create([
+            'name' => 'Desa Tompobulu',
+            'slug' => 'tompobulu',
+            'category' => 'desa',
+            'domain' => 'tompobulu.desa.id',
+            'url' => 'https://tompobulu.desa.id',
+            'ssl_checked_at' => now(),
+            'is_active' => true,
+        ]);
+
+        $results = (new UptimeCheckerService)->checkBatch(collect([$siteA, $siteB]));
+
+        $this->assertCount(2, $results);
+        $this->assertEquals('online', $siteA->fresh()->current_status);
+        $this->assertEquals('online', $siteB->fresh()->current_status);
+
+        // Uji pemangkasan log > 30 hari
+        $siteA->uptimeLogs()->create([
+            'is_online' => true,
+            'http_status' => 200,
+            'response_time_ms' => 120,
+            'checked_at' => now()->subDays(31),
+        ]);
+
+        $this->artisan('pantau:prune-logs')->assertExitCode(0);
+        $this->assertEquals(1, $siteA->uptimeLogs()->count());
     }
 }

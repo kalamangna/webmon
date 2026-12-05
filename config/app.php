@@ -13,7 +13,9 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'Monitoring Website Pemkab Sinjai'),
+
+    'version' => '1.1.0',
 
     /*
     |--------------------------------------------------------------------------
@@ -52,7 +54,7 @@ return [
     |
     */
 
-    'url' => env('APP_URL', 'http://localhost'),
+    'url' => env('APP_URL', 'https://webmon.sinjaikab.go.id'),
 
     /*
     |--------------------------------------------------------------------------

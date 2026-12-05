@@ -1,5 +1,7 @@
 <?php
 
+use App\Models\TelemetrySnapshot;
+use App\Models\UptimeLog;
 use App\Models\Website;
 use App\Services\TelemetrySyncService;
 use App\Services\UptimeCheckerService;
@@ -12,12 +14,13 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Artisan::command('pantau:check-uptime', function (UptimeCheckerService $checker) {
-    $this->info('Memulai pengecekan uptime seluruh website OPD, Kecamatan, Kelurahan & Desa...');
+    $this->info('Memulai pengecekan uptime paralel seluruh website OPD, Kecamatan, Kelurahan & Desa...');
     $websites = Website::where('is_active', true)->get();
 
-    foreach ($websites as $website) {
-        $result = $checker->check($website);
-        $this->line("- [{$website->category}] {$result['website']}: {$result['status']} ({$result['response_time_ms']}ms, HTTP {$result['http_code']})");
+    $results = $checker->checkBatch($websites);
+
+    foreach ($results as $result) {
+        $this->line("- {$result['website']}: {$result['status']} ({$result['response_time_ms']}ms, HTTP {$result['http_code']})");
     }
 
     $this->info('Pemeriksaan uptime selesai!');
@@ -36,6 +39,15 @@ Artisan::command('pantau:sync-telemetry', function (TelemetrySyncService $syncer
     $this->info('Sinkronisasi telemetri selesai!');
 })->purpose('Sinkronisasi data backup, versi CMS, konten, dan status internal instansi/wilayah');
 
+Artisan::command('pantau:prune-logs', function () {
+    $cutoff = now()->subDays(30);
+    $uptimeDeleted = UptimeLog::where('checked_at', '<', $cutoff)->delete();
+    $telemetryDeleted = TelemetrySnapshot::where('recorded_at', '<', $cutoff)->delete();
+
+    $this->info("Pemangkasan log selesai: {$uptimeDeleted} uptime log dan {$telemetryDeleted} snapshot telemetri dihapus.");
+})->purpose('Hapus log uptime dan snapshot telemetri yang lebih lama dari 30 hari');
+
 // Penjadwalan berkala
-Schedule::command('pantau:check-uptime')->everyFiveMinutes();
-Schedule::command('pantau:sync-telemetry')->everyTwoHours();
+Schedule::command('pantau:check-uptime')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('pantau:sync-telemetry')->everyTwoHours()->withoutOverlapping();
+Schedule::command('pantau:prune-logs')->dailyAt('03:00');

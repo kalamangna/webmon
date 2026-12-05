@@ -7,31 +7,80 @@ use App\Models\UptimeLog;
 use App\Models\Website;
 use App\Notifications\CsirtIncidentNotification;
 use Carbon\Carbon;
+use Illuminate\Http\Client\Pool;
+use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Notification;
 use Throwable;
 
 class UptimeCheckerService
 {
+    private const CONSECUTIVE_FAILURE_THRESHOLD = 2;
+
+    private const USER_AGENT = 'WebMonSinjai/1.0 (+https://webmon.sinjaikab.go.id)';
+
+    /**
+     * Memeriksa banyak website sekaligus secara paralel menggunakan Http::pool().
+     *
+     * @param  Collection<int, Website>  $websites
+     * @return array<int, array<string, mixed>>
+     */
+    public function checkBatch(Collection $websites, bool $forceSsl = false): array
+    {
+        $results = [];
+
+        foreach ($websites->chunk(10) as $chunk) {
+            $chunk = $chunk->values();
+            $batchStart = microtime(true);
+
+            $responses = Http::pool(function (Pool $pool) use ($chunk) {
+                foreach ($chunk as $index => $website) {
+                    $pool->as((string) $index)
+                        ->timeout(8)
+                        ->connectTimeout(5)
+                        ->withoutRedirecting()
+                        ->withHeaders(['User-Agent' => self::USER_AGENT])
+                        ->get($website->url);
+                }
+            });
+
+            $elapsedMs = round((microtime(true) - $batchStart) * 1000, 2);
+
+            foreach ($chunk as $index => $website) {
+                $response = $responses[(string) $index] ?? null;
+                $parsed = $this->parsePoolResponse($response, $elapsedMs);
+
+                $results[] = $this->recordCheckResult(
+                    website: $website,
+                    isOnline: $parsed['is_online'],
+                    httpCode: $parsed['http_code'],
+                    responseTimeMs: $parsed['response_time_ms'],
+                    errorMessage: $parsed['error_message'],
+                    forceSsl: $forceSsl
+                );
+            }
+        }
+
+        return $results;
+    }
+
     /**
      * Memeriksa ketersediaan HTTP dan masa berlaku sertifikat SSL suatu website instansi/wilayah.
      */
-    public function check(Website $website): array
+    public function check(Website $website, bool $forceSsl = true): array
     {
         $startTime = microtime(true);
-        $url = $website->url;
         $isOnline = false;
         $httpCode = null;
         $errorMessage = null;
 
         try {
-            $response = Http::timeout(10)
+            $response = Http::timeout(8)
                 ->connectTimeout(5)
                 ->withoutRedirecting()
-                ->withHeaders([
-                    'User-Agent' => 'PantauWeb/1.0 (+https://sinjaikab.go.id; CSIRT Sinjai)',
-                ])
-                ->get($url);
+                ->withHeaders(['User-Agent' => self::USER_AGENT])
+                ->get($website->url);
 
             $responseTimeMs = round((microtime(true) - $startTime) * 1000, 2);
             $httpCode = $response->status();
@@ -46,20 +95,82 @@ class UptimeCheckerService
             $errorMessage = $e->getMessage();
         }
 
-        // Periksa SSL Certificate
-        $sslInfo = $this->inspectSslCertificate($website->domain ?: parse_url($url, PHP_URL_HOST));
+        return $this->recordCheckResult(
+            website: $website,
+            isOnline: $isOnline,
+            httpCode: $httpCode,
+            responseTimeMs: $responseTimeMs,
+            errorMessage: $errorMessage,
+            forceSsl: $forceSsl
+        );
+    }
 
-        // Tentukan status kesehatan saat ini
+    /**
+     * Mengurai hasil respons dari Http::pool().
+     */
+    protected function parsePoolResponse(mixed $response, float $fallbackElapsedMs): array
+    {
+        if ($response instanceof Response) {
+            $httpCode = $response->status();
+            $isOnline = ($httpCode >= 200 && $httpCode < 400);
+            $transferTime = $response->handlerStats()['total_time'] ?? null;
+            $responseTimeMs = $transferTime !== null ? round(((float) $transferTime) * 1000, 2) : $fallbackElapsedMs;
+
+            return [
+                'is_online' => $isOnline,
+                'http_code' => $httpCode,
+                'response_time_ms' => $responseTimeMs,
+                'error_message' => $isOnline ? null : "HTTP status returned {$httpCode}",
+            ];
+        }
+
+        $errorMessage = $response instanceof Throwable ? $response->getMessage() : 'Koneksi gagal atau timeout.';
+
+        return [
+            'is_online' => false,
+            'http_code' => null,
+            'response_time_ms' => $fallbackElapsedMs,
+            'error_message' => $errorMessage,
+        ];
+    }
+
+    /**
+     * Mencatat log hasil cek, memperbarui status website, dan memicu alert bila perlu.
+     */
+    protected function recordCheckResult(
+        Website $website,
+        bool $isOnline,
+        ?int $httpCode,
+        float $responseTimeMs,
+        ?string $errorMessage,
+        bool $forceSsl
+    ): array {
+        $shouldCheckSsl = $forceSsl
+            || $website->ssl_checked_at === null
+            || $website->ssl_checked_at->lte(now()->subDay());
+
+        $sslInfo = $shouldCheckSsl
+            ? $this->inspectSslCertificate($website->domain ?: (string) parse_url($website->url, PHP_URL_HOST))
+            : [
+                'issuer' => $website->ssl_issuer,
+                'expires_at' => $website->ssl_expires_at,
+                'days_left' => $website->ssl_days_left,
+            ];
+
         $previousStatus = $website->current_status;
+        $consecutiveFailures = $isOnline ? 0 : ((int) $website->consecutive_failures + 1);
+
         if (! $isOnline) {
-            $currentStatus = 'offline';
+            // Hindari false-positive dari gangguan sesaat: butuh 2x gagal beruntun untuk status offline
+            $currentStatus = ($consecutiveFailures >= self::CONSECUTIVE_FAILURE_THRESHOLD || $previousStatus === 'offline')
+                ? 'offline'
+                : 'degraded';
         } elseif ($responseTimeMs > 4000 || ($sslInfo['days_left'] !== null && $sslInfo['days_left'] <= 7)) {
             $currentStatus = 'degraded';
         } else {
             $currentStatus = 'online';
         }
 
-        // Catat Uptime Log
         UptimeLog::create([
             'website_id' => $website->id,
             'is_online' => $isOnline,
@@ -69,19 +180,19 @@ class UptimeCheckerService
             'checked_at' => now(),
         ]);
 
-        // Perbarui atribut Website
         $website->update([
             'current_status' => $currentStatus,
+            'consecutive_failures' => $consecutiveFailures,
             'last_http_code' => $httpCode,
             'last_response_time_ms' => $responseTimeMs,
             'last_checked_at' => now(),
             'ssl_issuer' => $sslInfo['issuer'],
             'ssl_expires_at' => $sslInfo['expires_at'],
             'ssl_days_left' => $sslInfo['days_left'],
+            'ssl_checked_at' => $shouldCheckSsl ? now() : $website->ssl_checked_at,
             'last_error_message' => $errorMessage,
         ]);
 
-        // Buat alert jika website down
         if ($currentStatus === 'offline' && $previousStatus !== 'offline') {
             $msg = "Portal {$website->name} ({$website->domain}) tidak dapat diakses!\nKode HTTP: {$httpCode}\nError: {$errorMessage}";
             IncidentAlert::create([
@@ -92,19 +203,13 @@ class UptimeCheckerService
                 'notified_at' => now(),
             ]);
 
-            try {
-                Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
-                    ->notify(new CsirtIncidentNotification(
-                        title: "🚨 INSIDEN SITUS DOWN: {$website->name}",
-                        message: $msg,
-                        severity: 'critical',
-                        url: $website->url
-                    ));
-            } catch (Throwable) {
-                // Abaikan error koneksi telegram
-            }
-        } elseif ($currentStatus === 'online' && $previousStatus === 'offline') {
-            // Selesaikan insiden down sebelumnya
+            $this->sendTelegramNotification(
+                title: "INSIDEN SITUS DOWN: {$website->name}",
+                message: $msg,
+                severity: 'critical',
+                url: $website->url
+            );
+        } elseif ($isOnline && $previousStatus === 'offline') {
             IncidentAlert::where('website_id', $website->id)
                 ->where('alert_type', 'down')
                 ->where('is_resolved', false)
@@ -113,21 +218,15 @@ class UptimeCheckerService
                     'resolved_at' => now(),
                 ]);
 
-            try {
-                Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
-                    ->notify(new CsirtIncidentNotification(
-                        title: "✅ SITUS KEMBALI NORMAL: {$website->name}",
-                        message: "Portal {$website->name} ({$website->domain}) telah pulih kembali dan dapat diakses (Respon: {$responseTimeMs} ms).",
-                        severity: 'info',
-                        url: $website->url
-                    ));
-            } catch (Throwable) {
-                // Abaikan error koneksi telegram
-            }
+            $this->sendTelegramNotification(
+                title: "SITUS KEMBALI NORMAL: {$website->name}",
+                message: "Portal {$website->name} ({$website->domain}) telah pulih kembali dan dapat diakses (Respon: {$responseTimeMs} ms).",
+                severity: 'info',
+                url: $website->url
+            );
         }
 
-        // Peringatan jika SSL akan kedaluwarsa (< 14 hari)
-        if ($sslInfo['days_left'] !== null && $sslInfo['days_left'] <= 14) {
+        if ($shouldCheckSsl && $sslInfo['days_left'] !== null && $sslInfo['days_left'] <= 14) {
             $existingAlert = IncidentAlert::where('website_id', $website->id)
                 ->where('alert_type', 'ssl_expiring')
                 ->where('is_resolved', false)
@@ -143,17 +242,12 @@ class UptimeCheckerService
                     'notified_at' => now(),
                 ]);
 
-                try {
-                    Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
-                        ->notify(new CsirtIncidentNotification(
-                            title: "⚠️ PERINGATAN SSL: {$website->name}",
-                            message: $sslMsg,
-                            severity: $sslInfo['days_left'] <= 3 ? 'critical' : 'warning',
-                            url: $website->url
-                        ));
-                } catch (Throwable) {
-                    // Abaikan error koneksi telegram
-                }
+                $this->sendTelegramNotification(
+                    title: "PERINGATAN SSL: {$website->name}",
+                    message: $sslMsg,
+                    severity: $sslInfo['days_left'] <= 3 ? 'critical' : 'warning',
+                    url: $website->url
+                );
             }
         }
 
@@ -164,6 +258,24 @@ class UptimeCheckerService
             'response_time_ms' => $responseTimeMs,
             'ssl' => $sslInfo,
         ];
+    }
+
+    /**
+     * Mengirim notifikasi Telegram tanpa mengganggu alur pengecekan bila gagal.
+     */
+    protected function sendTelegramNotification(string $title, string $message, string $severity, ?string $url): void
+    {
+        try {
+            Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
+                ->notify(new CsirtIncidentNotification(
+                    title: $title,
+                    message: $message,
+                    severity: $severity,
+                    url: $url
+                ));
+        } catch (Throwable) {
+            // Abaikan error koneksi telegram
+        }
     }
 
     /**
