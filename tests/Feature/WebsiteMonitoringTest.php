@@ -334,5 +334,32 @@ class WebsiteMonitoringTest extends TestCase
 
         $skippedResult = $service->sync($sideka);
         $this->assertEquals('skipped', $skippedResult['status']);
+
+        $rssDateRecent = now()->subDays(3)->toRfc2822String();
+        $rssDateOld = now()->subDays(40)->toRfc2822String();
+        Http::fake([
+            'https://diskopnaker.sinjaikab.go.id' => Http::response('OK', 200),
+            'https://diskopnaker.sinjaikab.go.id/wp-json/*' => Http::response('Error', 500),
+            'https://diskopnaker.sinjaikab.go.id/?rest_route=*' => Http::response('Error', 500),
+            'https://diskopnaker.sinjaikab.go.id/feed/' => Http::response(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><rss version=\"2.0\"><channel><item><title>A</title><pubDate>{$rssDateRecent}</pubDate></item><item><title>B</title><pubDate>{$rssDateOld}</pubDate></item></channel></rss>",
+                200
+            ),
+        ]);
+
+        $diskopnaker = Website::create([
+            'name' => 'Diskopnaker',
+            'slug' => 'diskopnaker',
+            'category' => 'opd',
+            'platform' => 'WordPress',
+            'domain' => 'diskopnaker.sinjaikab.go.id',
+            'url' => 'https://diskopnaker.sinjaikab.go.id',
+            'is_active' => true,
+        ]);
+
+        $rssResult = $service->sync($diskopnaker);
+        $this->assertEquals('success', $rssResult['status']);
+        $this->assertEquals(1, $diskopnaker->fresh()->posts_30d);
+        $this->assertEquals(2, $diskopnaker->fresh()->total_posts);
     }
 }

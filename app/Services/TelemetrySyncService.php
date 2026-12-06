@@ -52,7 +52,7 @@ class TelemetrySyncService
     }
 
     /**
-     * Menyinkronkan jumlah artikel dan tanggal publikasi terbaru dari WordPress REST API.
+     * Menyinkronkan jumlah artikel dan tanggal publikasi terbaru dari WordPress REST API atau RSS feed.
      */
     protected function syncWordPress(Website $website): array
     {
@@ -68,58 +68,31 @@ class TelemetrySyncService
                 $baseUrl = rtrim($website->url, '/');
             }
 
-            $latestResponse = Http::timeout(10)
-                ->connectTimeout(5)
-                ->withHeaders([
-                    'User-Agent' => self::USER_AGENT,
-                    'Accept' => 'application/json',
-                ])
-                ->get("{$baseUrl}/wp-json/wp/v2/posts", [
-                    'per_page' => 1,
-                    '_fields' => 'id,date_gmt,date',
-                ]);
+            $restResult = $this->tryWordPressRest($baseUrl, false)
+                ?? $this->tryWordPressRest($baseUrl, true);
 
-            if (! $latestResponse->successful()) {
-                throw new \RuntimeException("WordPress REST API returned {$latestResponse->status()}");
+            if ($restResult !== null) {
+                $website->update($restResult);
+
+                return [
+                    'status' => 'success',
+                    'website' => $website->name,
+                    'posts_30d' => $restResult['posts_30d'],
+                ];
             }
 
-            $latestPosts = $latestResponse->json();
-            if (! is_array($latestPosts)) {
-                throw new \RuntimeException('Invalid WordPress REST API response');
+            $rssResult = $this->tryWordPressRssFeed($baseUrl);
+            if ($rssResult !== null) {
+                $website->update($rssResult);
+
+                return [
+                    'status' => 'success',
+                    'website' => $website->name,
+                    'posts_30d' => $rssResult['posts_30d'],
+                ];
             }
 
-            $totalPosts = (int) ($latestResponse->header('X-WP-Total') ?: count($latestPosts));
-            $firstDate = $latestPosts[0]['date_gmt'] ?? $latestPosts[0]['date'] ?? null;
-            $latestPostAt = $firstDate ? Carbon::parse($firstDate, 'UTC') : null;
-
-            $recentResponse = Http::timeout(10)
-                ->connectTimeout(5)
-                ->withHeaders([
-                    'User-Agent' => self::USER_AGENT,
-                    'Accept' => 'application/json',
-                ])
-                ->get("{$baseUrl}/wp-json/wp/v2/posts", [
-                    'per_page' => 1,
-                    '_fields' => 'id',
-                    'after' => now()->subDays(30)->toIso8601String(),
-                ]);
-
-            $posts30d = 0;
-            if ($recentResponse->successful() && is_array($recentResponse->json())) {
-                $posts30d = (int) ($recentResponse->header('X-WP-Total') ?: count($recentResponse->json()));
-            }
-
-            $website->update([
-                'posts_30d' => $posts30d,
-                'total_posts' => $totalPosts,
-                'latest_post_at' => $latestPostAt,
-            ]);
-
-            return [
-                'status' => 'success',
-                'website' => $website->name,
-                'posts_30d' => $posts30d,
-            ];
+            throw new \RuntimeException('WordPress REST API and RSS feed unavailable');
         } catch (Throwable $e) {
             return [
                 'status' => 'failed',
@@ -127,6 +100,136 @@ class TelemetrySyncService
                 'error' => $e->getMessage(),
             ];
         }
+    }
+
+    /**
+     * Mencoba mengambil data artikel WordPress melalui /wp-json atau ?rest_route=.
+     *
+     * @return array{posts_30d: int, total_posts: int, latest_post_at: ?Carbon}|null
+     */
+    protected function tryWordPressRest(string $baseUrl, bool $useRestRoute): ?array
+    {
+        $endpoint = $useRestRoute ? "{$baseUrl}/" : "{$baseUrl}/wp-json/wp/v2/posts";
+        $baseParams = [
+            'per_page' => 1,
+            '_fields' => 'id,date_gmt,date',
+        ];
+        if ($useRestRoute) {
+            $baseParams['rest_route'] = '/wp/v2/posts';
+        }
+
+        $latestResponse = Http::timeout(10)
+            ->connectTimeout(5)
+            ->withHeaders([
+                'User-Agent' => self::USER_AGENT,
+                'Accept' => 'application/json',
+            ])
+            ->get($endpoint, $baseParams);
+
+        if (! $latestResponse->successful()) {
+            return null;
+        }
+
+        $latestPosts = $latestResponse->json();
+        if (! is_array($latestPosts) || ! array_is_list($latestPosts)) {
+            return null;
+        }
+
+        $totalPosts = (int) ($latestResponse->header('X-WP-Total') ?: count($latestPosts));
+        $firstDate = $latestPosts[0]['date_gmt'] ?? $latestPosts[0]['date'] ?? null;
+        $latestPostAt = $firstDate ? Carbon::parse($firstDate, 'UTC') : null;
+
+        $recentParams = [
+            'per_page' => 1,
+            '_fields' => 'id',
+            'after' => now()->subDays(30)->toIso8601String(),
+        ];
+        if ($useRestRoute) {
+            $recentParams['rest_route'] = '/wp/v2/posts';
+        }
+
+        $recentResponse = Http::timeout(10)
+            ->connectTimeout(5)
+            ->withHeaders([
+                'User-Agent' => self::USER_AGENT,
+                'Accept' => 'application/json',
+            ])
+            ->get($endpoint, $recentParams);
+
+        $posts30d = 0;
+        if ($recentResponse->successful()) {
+            $recentPosts = $recentResponse->json();
+            if (is_array($recentPosts) && array_is_list($recentPosts)) {
+                $posts30d = (int) ($recentResponse->header('X-WP-Total') ?: count($recentPosts));
+            }
+        }
+
+        return [
+            'posts_30d' => $posts30d,
+            'total_posts' => $totalPosts,
+            'latest_post_at' => $latestPostAt,
+        ];
+    }
+
+    /**
+     * Fallback membaca artikel terbaru dari feed RSS WordPress (/feed/).
+     *
+     * @return array{posts_30d: int, total_posts: int, latest_post_at: ?Carbon}|null
+     */
+    protected function tryWordPressRssFeed(string $baseUrl): ?array
+    {
+        $response = Http::timeout(10)
+            ->connectTimeout(5)
+            ->withHeaders([
+                'User-Agent' => self::USER_AGENT,
+                'Accept' => 'application/rss+xml, application/xml, text/xml',
+            ])
+            ->get("{$baseUrl}/feed/");
+
+        if (! $response->successful()) {
+            return null;
+        }
+
+        $body = trim($response->body());
+        if ($body === '' || ! str_contains($body, '<rss')) {
+            return null;
+        }
+
+        $previousLibxml = libxml_use_internal_errors(true);
+        $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousLibxml);
+
+        if ($xml === false || ! isset($xml->channel->item)) {
+            return null;
+        }
+
+        $cutoff = now()->subDays(30);
+        $posts30d = 0;
+        $totalItems = 0;
+        $latestPostAt = null;
+
+        foreach ($xml->channel->item as $item) {
+            $totalItems++;
+            $pubDateRaw = trim((string) ($item->pubDate ?? ''));
+            if ($pubDateRaw === '') {
+                continue;
+            }
+
+            $publishedAt = Carbon::parse($pubDateRaw);
+            if (! $latestPostAt || $publishedAt->greaterThan($latestPostAt)) {
+                $latestPostAt = $publishedAt;
+            }
+            if ($publishedAt->greaterThanOrEqualTo($cutoff)) {
+                $posts30d++;
+            }
+        }
+
+        return [
+            'posts_30d' => $posts30d,
+            'total_posts' => $totalItems,
+            'latest_post_at' => $latestPostAt,
+        ];
     }
 
     /**

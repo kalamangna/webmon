@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.4.2] - 2026-12-06
+
+### Ditambahkan
+- **Fallback WordPress REST Route dan RSS Feed (`TelemetrySyncService`)**: Menambahkan fallback `/?rest_route=/wp/v2/posts` serta parser XML RSS `/feed/` dan validasi JSON list untuk sinkronisasi artikel WordPress.
+
 ## [1.4.1] - 2026-12-06
 
 ### Diubah
