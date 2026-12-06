@@ -2,6 +2,16 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.6.0] - 2026-12-06
+
+### Ditambahkan
+- **Filter Platform, Pengurutan, dan Pagination Portal Publik (`PublicStatusController`, `index.blade.php`, `tailwind-id.blade.php`)**: Menambahkan dropdown filter `Semua Platform`, opsi pengurutan (`Urutan Status`, `Latensi Tercepat`, `Latensi Terlambat`, `Berita Terbanyak`, `Nama A sampai Z`) dengan pengiriman form otomatis saat dipilih, pagination `25` website per halaman berbahasa Indonesia, serta `noindex, follow` saat filter/pengurutan/halaman aktif.
+- **Detail Penerbit SSL dan Berita Terakhir (`show.blade.php`)**: Menampilkan `ssl_issuer` dan tanggal berakhir sertifikat `ssl_expires_at` pada kartu SSL serta tanggal berita terakhir `latest_post_at` pada bagian riwayat pemeriksaan.
+- **Komponen Lencana Status Reusable (`x-status-badge`)**: Mengekstrak rendering status website ke `resources/views/components/status-badge.blade.php`.
+
+### Diubah
+- **Paritas Data Ponsel dan Konsistensi Peringatan SSL (`index.blade.php`, `show.blade.php`)**: Menambahkan metrik `Berita 30 Hari` pada tampilan kartu ponsel serta menyeragamkan sorotan warna peringatan sisa masa aktif SSL `<= 14 hari` di seluruh tampilan.
+
 ## [1.5.0] - 2026-12-06
 
 ### Ditambahkan

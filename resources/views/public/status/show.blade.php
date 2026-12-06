@@ -21,16 +21,6 @@
 @section('meta_description', "Status {$statusText} {$website['name']} di {$website['domain']}.{$articleDesc}")
 
 @section('content')
-    @php
-        $statusBadge = match ($website['current_status']) {
-            'online' => ['label' => 'Online', 'class' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
-            'waf_protected' => ['label' => 'Dilindungi WAF', 'class' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'],
-            'degraded' => ['label' => 'Lambat', 'class' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
-            'offline' => ['label' => 'Gangguan', 'class' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'],
-            'unregistered' => ['label' => 'Belum Aktif', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
-            default => ['label' => 'Belum Dicek', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
-        };
-    @endphp
 
     <div class="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
         <div>
@@ -66,9 +56,7 @@
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Saat Ini</p>
             <div class="mt-2">
-                <span class="inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold {{ $statusBadge['class'] }}">
-                    {{ $statusBadge['label'] }}
-                </span>
+                <x-status-badge :status="$website['current_status']" size="md" />
             </div>
         </div>
 
@@ -88,9 +76,22 @@
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Sisa Masa Aktif SSL</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <p class="mt-2 text-2xl font-bold {{ $website['ssl_days_left'] !== null && $website['ssl_days_left'] <= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white' }}">
                 {{ $website['ssl_days_left'] !== null ? $website['ssl_days_left'].' hari' : '-' }}
             </p>
+            @if (! empty($website['ssl_issuer']) || ! empty($website['ssl_expires_at']))
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    @if (! empty($website['ssl_issuer']))
+                        {{ $website['ssl_issuer'] }}
+                    @endif
+                    @if (! empty($website['ssl_issuer']) && ! empty($website['ssl_expires_at']))
+                        •
+                    @endif
+                    @if (! empty($website['ssl_expires_at']))
+                        Berakhir {{ \Illuminate\Support\Carbon::parse($website['ssl_expires_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                    @endif
+                </p>
+            @endif
         </div>
     </section>
 
@@ -100,6 +101,9 @@
             @if ($hasArticleTelemetry)
                 <span class="text-xs text-slate-500 dark:text-slate-400">
                     Berita 30 hari terakhir: {{ $website['posts_30d'] }} artikel
+                    @if (! empty($website['latest_post_at']))
+                        • Terakhir {{ \Illuminate\Support\Carbon::parse($website['latest_post_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                    @endif
                 </span>
             @endif
         </div>

@@ -171,4 +171,60 @@ class PublicStatusPortalTest extends TestCase
         $this->assertDatabaseHas('websites', ['domain' => 'alehanuae.sinjaikab.go.id']);
         $this->assertDatabaseHas('websites', ['domain' => 'alenangka.desa.id']);
     }
+
+    public function test_public_status_supports_platform_filter_sort_and_ssl_details(): void
+    {
+        Website::create([
+            'name' => 'Desa Tongke-Tongke',
+            'slug' => 'desa-tongke-tongke',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Timur',
+            'domain' => 'tongke-tongke.desa.id',
+            'url' => 'https://tongke-tongke.desa.id',
+            'platform' => 'CMS Desa',
+            'current_status' => 'up',
+            'is_active' => true,
+            'ssl_days_left' => 60,
+            'ssl_issuer' => "Let's Encrypt",
+            'ssl_expires_at' => now()->addDays(60),
+            'posts_30d' => 12,
+            'latest_post_at' => now()->subDays(2),
+        ]);
+
+        Website::create([
+            'name' => 'Desa Panaikang',
+            'slug' => 'desa-panaikang',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Timur',
+            'domain' => 'panaikang.desa.id',
+            'url' => 'https://panaikang.desa.id',
+            'platform' => 'CMS Desa',
+            'current_status' => 'up',
+            'is_active' => true,
+        ]);
+
+        Website::create([
+            'name' => 'Dinas Komunikasi',
+            'slug' => 'dinas-komunikasi',
+            'category' => 'opd',
+            'parent_region' => 'Kabupaten Sinjai',
+            'domain' => 'kominfo.sinjaikab.go.id',
+            'url' => 'https://kominfo.sinjaikab.go.id',
+            'platform' => 'WordPress',
+            'current_status' => 'up',
+            'is_active' => true,
+        ]);
+
+        $this->get('/?platform=CMS%20Desa&sort=name_asc')
+            ->assertStatus(200)
+            ->assertSeeInOrder(['Desa Panaikang', 'Desa Tongke-Tongke'])
+            ->assertDontSee('Dinas Komunikasi')
+            ->assertSee('<meta name="robots" content="noindex, follow">', false);
+
+        $this->get('/status/desa-tongke-tongke')
+            ->assertStatus(200)
+            ->assertSee("Let's Encrypt")
+            ->assertSee('Berakhir')
+            ->assertSee('Terakhir');
+    }
 }

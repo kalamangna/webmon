@@ -24,6 +24,7 @@ class PublicStatusController extends Controller
         'last_http_code',
         'last_response_time_ms',
         'last_checked_at',
+        'ssl_issuer',
         'ssl_days_left',
         'ssl_expires_at',
         'posts_30d',
@@ -38,6 +39,8 @@ class PublicStatusController extends Controller
     {
         $category = (string) $request->query('category', 'all');
         $status = (string) $request->query('status', 'all');
+        $platform = trim((string) $request->query('platform', ''));
+        $sort = (string) $request->query('sort', 'status');
         $search = trim((string) $request->query('search', ''));
 
         $baseQuery = Website::query()->where(function ($query) {
@@ -48,6 +51,7 @@ class PublicStatusController extends Controller
         $allWebsites = (clone $baseQuery)->get([
             'id',
             'category',
+            'platform',
             'current_status',
             'last_response_time_ms',
             'last_checked_at',
@@ -72,6 +76,14 @@ class PublicStatusController extends Controller
             'desa' => $allWebsites->where('category', 'desa')->count(),
         ];
 
+        $platforms = $allWebsites
+            ->when(in_array($category, ['opd', 'kecamatan', 'kelurahan', 'desa'], true), fn ($collection) => $collection->where('category', $category))
+            ->pluck('platform')
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
         $websitesQuery = (clone $baseQuery)->select(self::PUBLIC_COLUMNS);
 
         if (in_array($category, ['opd', 'kecamatan', 'kelurahan', 'desa'], true)) {
@@ -80,6 +92,10 @@ class PublicStatusController extends Controller
 
         if (in_array($status, ['online', 'waf_protected', 'degraded', 'offline', 'unregistered'], true)) {
             $websitesQuery->where('current_status', $status);
+        }
+
+        if ($platform !== '') {
+            $websitesQuery->where('platform', $platform);
         }
 
         if ($search !== '') {
@@ -91,18 +107,28 @@ class PublicStatusController extends Controller
             });
         }
 
-        $websites = $websitesQuery
-            ->orderByRaw("CASE current_status WHEN 'offline' THEN 1 WHEN 'degraded' THEN 2 WHEN 'online' THEN 3 WHEN 'waf_protected' THEN 4 WHEN 'unregistered' THEN 5 ELSE 6 END")
-            ->orderBy('name')
-            ->get();
+        match ($sort) {
+            'latency_asc' => $websitesQuery->orderByRaw('last_response_time_ms IS NULL, last_response_time_ms ASC')->orderBy('name'),
+            'latency_desc' => $websitesQuery->orderByRaw('last_response_time_ms IS NULL, last_response_time_ms DESC')->orderBy('name'),
+            'posts_desc' => $websitesQuery->orderByDesc('posts_30d')->orderBy('name'),
+            'name_asc' => $websitesQuery->orderBy('name'),
+            default => $websitesQuery
+                ->orderByRaw("CASE current_status WHEN 'offline' THEN 1 WHEN 'degraded' THEN 2 WHEN 'online' THEN 3 WHEN 'waf_protected' THEN 4 WHEN 'unregistered' THEN 5 ELSE 6 END")
+                ->orderBy('name'),
+        };
+
+        $websites = $websitesQuery->paginate(25)->withQueryString();
 
         return view('public.status.index', [
             'websites' => $websites,
             'summary' => $summary,
             'categoryCounts' => $categoryCounts,
+            'platforms' => $platforms,
             'filters' => [
                 'category' => $category,
                 'status' => $status,
+                'platform' => $platform,
+                'sort' => $sort,
                 'search' => $search,
             ],
         ]);

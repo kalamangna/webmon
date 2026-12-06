@@ -2,7 +2,7 @@
 
 @section('title', 'WebMon Sinjai — Monitoring Website')
 @section('canonical', route('status.index'))
-@if ($filters['category'] !== 'all' || $filters['status'] !== 'all' || $filters['search'] !== '')
+@if ($filters['category'] !== 'all' || $filters['status'] !== 'all' || $filters['platform'] !== '' || $filters['sort'] !== 'status' || $filters['search'] !== '' || request()->has('page'))
     @section('meta_robots', 'noindex, follow')
 @endif
 
@@ -88,6 +88,8 @@
                 $tabParams = array_filter([
                     'category' => $key === 'all' ? null : $key,
                     'status' => $filters['status'] !== 'all' ? $filters['status'] : null,
+                    'platform' => $filters['platform'] !== '' ? $filters['platform'] : null,
+                    'sort' => $filters['sort'] !== 'status' ? $filters['sort'] : null,
                     'search' => $filters['search'] !== '' ? $filters['search'] : null,
                 ]);
             @endphp
@@ -104,10 +106,10 @@
     </section>
 
     <section class="mt-4 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-        <form method="GET" action="{{ route('status.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-12">
+        <form method="GET" action="{{ route('status.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
             <input type="hidden" name="category" value="{{ $filters['category'] }}">
 
-            <div class="sm:col-span-2 md:col-span-6">
+            <div class="sm:col-span-2 lg:col-span-4">
                 <label for="search" class="sr-only">Cari nama instansi atau domain</label>
                 <input
                     id="search"
@@ -119,11 +121,32 @@
                 >
             </div>
 
-            <div class="relative md:col-span-3">
+            <div class="relative lg:col-span-2">
+                <label for="platform" class="sr-only">Filter platform</label>
+                <select
+                    id="platform"
+                    name="platform"
+                    onchange="this.form.submit()"
+                    class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                    <option value="">Semua Platform</option>
+                    @foreach ($platforms as $platformOption)
+                        <option value="{{ $platformOption }}" @selected($filters['platform'] === $platformOption)>
+                            {{ $platformOption }}
+                        </option>
+                    @endforeach
+                </select>
+                <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+            </div>
+
+            <div class="relative lg:col-span-2">
                 <label for="status" class="sr-only">Filter status koneksi</label>
                 <select
                     id="status"
                     name="status"
+                    onchange="this.form.submit()"
                     class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="all" @selected($filters['status'] === 'all')>Semua Status</option>
@@ -138,7 +161,26 @@
                 </svg>
             </div>
 
-            <div class="flex items-center gap-2 md:col-span-3">
+            <div class="relative lg:col-span-2">
+                <label for="sort" class="sr-only">Urutan daftar website</label>
+                <select
+                    id="sort"
+                    name="sort"
+                    onchange="this.form.submit()"
+                    class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                >
+                    <option value="status" @selected($filters['sort'] === 'status')>Urutan Status</option>
+                    <option value="latency_asc" @selected($filters['sort'] === 'latency_asc')>Latensi Tercepat</option>
+                    <option value="latency_desc" @selected($filters['sort'] === 'latency_desc')>Latensi Terlambat</option>
+                    <option value="posts_desc" @selected($filters['sort'] === 'posts_desc')>Berita Terbanyak</option>
+                    <option value="name_asc" @selected($filters['sort'] === 'name_asc')>Nama A sampai Z</option>
+                </select>
+                <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+            </div>
+
+            <div class="flex items-center gap-2 lg:col-span-2">
                 <button
                     type="submit"
                     class="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -174,22 +216,7 @@
             <div class="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
                 @foreach ($websites as $website)
                     @php
-                        $statusBadge = match ($website->current_status) {
-                            'online' => ['label' => 'Online', 'class' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
-                            'waf_protected' => ['label' => 'Dilindungi WAF', 'class' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'],
-                            'degraded' => ['label' => 'Lambat', 'class' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
-                            'offline' => ['label' => 'Gangguan', 'class' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'],
-                            'unregistered' => ['label' => 'Belum Aktif', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
-                            default => ['label' => 'Belum Dicek', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
-                        };
-
-                        $categoryText = match ($website->category) {
-                            'opd' => 'OPD',
-                            'kecamatan' => 'Kecamatan',
-                            'kelurahan' => 'Kelurahan',
-                            'desa' => 'Desa',
-                            default => ucfirst($website->category),
-                        };
+                        $categoryText = $categoryLabels[$website->category] ?? ucfirst($website->category);
                     @endphp
                     <div class="p-4">
                         <div class="flex items-start justify-between gap-3">
@@ -197,12 +224,10 @@
                                 <div class="font-medium text-slate-900 dark:text-white">{{ $website->name }}</div>
                                 <div class="truncate text-xs text-slate-500 dark:text-slate-400">{{ $website->domain }}</div>
                             </div>
-                            <span class="inline-flex shrink-0 items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusBadge['class'] }}">
-                                {{ $statusBadge['label'] }}
-                            </span>
+                            <x-status-badge :status="$website->current_status" class="shrink-0" />
                         </div>
 
-                        <dl class="mt-3 grid grid-cols-3 gap-2 text-xs">
+                        <dl class="mt-3 grid grid-cols-2 gap-3 text-xs">
                             <div>
                                 <dt class="text-slate-500 dark:text-slate-400">Kategori</dt>
                                 <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{{ $categoryText }}</dd>
@@ -218,9 +243,24 @@
                             </div>
                             <div>
                                 <dt class="text-slate-500 dark:text-slate-400">SSL</dt>
-                                <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
+                                <dd class="mt-0.5 font-medium {{ $website->ssl_days_left !== null && $website->ssl_days_left <= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-800 dark:text-slate-200' }}">
                                     {{ $website->ssl_days_left !== null ? $website->ssl_days_left.' hari' : '-' }}
                                 </dd>
+                            </div>
+                            <div>
+                                <dt class="text-slate-500 dark:text-slate-400">Berita 30 Hari</dt>
+                                <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
+                                    @if ($website->posts_30d > 0 || $website->total_posts > 0 || $website->latest_post_at !== null)
+                                        {{ $website->posts_30d }} artikel
+                                    @else
+                                        -
+                                    @endif
+                                </dd>
+                                @if ($website->latest_post_at)
+                                    <dd class="text-slate-500 dark:text-slate-400">
+                                        Terakhir {{ $website->latest_post_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                    </dd>
+                                @endif
                             </div>
                         </dl>
 
@@ -260,22 +300,7 @@
                     <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                         @foreach ($websites as $website)
                             @php
-                                $statusBadge = match ($website->current_status) {
-                                    'online' => ['label' => 'Online', 'class' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'],
-                                    'waf_protected' => ['label' => 'Dilindungi WAF', 'class' => 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-300'],
-                                    'degraded' => ['label' => 'Lambat', 'class' => 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'],
-                                    'offline' => ['label' => 'Gangguan', 'class' => 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'],
-                                    'unregistered' => ['label' => 'Belum Aktif', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
-                                    default => ['label' => 'Belum Dicek', 'class' => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'],
-                                };
-
-                                $categoryText = match ($website->category) {
-                                    'opd' => 'OPD',
-                                    'kecamatan' => 'Kecamatan',
-                                    'kelurahan' => 'Kelurahan',
-                                    'desa' => 'Desa',
-                                    default => ucfirst($website->category),
-                                };
+                                $categoryText = $categoryLabels[$website->category] ?? ucfirst($website->category);
                             @endphp
                             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800">
                                 <td class="px-4 py-3">
@@ -291,9 +316,7 @@
                                     @endif
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap">
-                                    <span class="inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold {{ $statusBadge['class'] }}">
-                                        {{ $statusBadge['label'] }}
-                                    </span>
+                                    <x-status-badge :status="$website->current_status" />
                                 </td>
                                 <td class="px-4 py-3 whitespace-nowrap text-slate-700 dark:text-slate-300">
                                     @if ($website->last_response_time_ms !== null)
@@ -346,6 +369,11 @@
                     </tbody>
                 </table>
             </div>
+            @if ($websites->hasPages())
+                <div class="border-t border-slate-200 px-4 py-3 dark:border-slate-800">
+                    {{ $websites->links('vendor.pagination.tailwind-id') }}
+                </div>
+            @endif
         @endif
     </section>
 @endsection
