@@ -45,6 +45,10 @@ class TelemetrySyncService
             return $this->syncInternalCms($website);
         }
 
+        if ($website->platform === 'CMS OPD') {
+            return $this->syncSitemapArticles($website);
+        }
+
         return [
             'status' => 'skipped',
             'website' => $website->name,
@@ -295,6 +299,85 @@ class TelemetrySyncService
                 'website' => $website->name,
                 'error' => $e->getMessage(),
             ];
+        }
+    }
+
+    /**
+     * Menyinkronkan aktivitas artikel dari sitemap.xml untuk CMS OPD yang memiliki daftar berita.
+     */
+    protected function syncSitemapArticles(Website $website): array
+    {
+        try {
+            $endpoint = rtrim($website->url, '/').'/sitemap.xml';
+            $response = Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders([
+                    'User-Agent' => self::USER_AGENT,
+                    'Accept' => 'application/xml, text/xml',
+                ])
+                ->get($endpoint);
+
+            if (! $response->successful()) {
+                return ['status' => 'skipped', 'website' => $website->name];
+            }
+
+            $body = trim($response->body());
+            if ($body === '' || ! str_contains($body, '<urlset')) {
+                return ['status' => 'skipped', 'website' => $website->name];
+            }
+
+            $previousLibxml = libxml_use_internal_errors(true);
+            $xml = simplexml_load_string($body, 'SimpleXMLElement', LIBXML_NOCDATA);
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxml);
+
+            if ($xml === false || ! isset($xml->url)) {
+                return ['status' => 'skipped', 'website' => $website->name];
+            }
+
+            $cutoff = now()->subDays(30);
+            $posts30d = 0;
+            $totalPosts = 0;
+            $latestPostAt = null;
+
+            foreach ($xml->url as $urlNode) {
+                $loc = trim((string) ($urlNode->loc ?? ''));
+                if (! preg_match('#/(detail_berita|berita/|artikel/|posts?/)#i', $loc)) {
+                    continue;
+                }
+
+                $totalPosts++;
+                $lastmodRaw = trim((string) ($urlNode->lastmod ?? ''));
+                if ($lastmodRaw === '') {
+                    continue;
+                }
+
+                $publishedAt = Carbon::parse($lastmodRaw);
+                if (! $latestPostAt || $publishedAt->greaterThan($latestPostAt)) {
+                    $latestPostAt = $publishedAt;
+                }
+                if ($publishedAt->greaterThanOrEqualTo($cutoff)) {
+                    $posts30d++;
+                }
+            }
+
+            if ($totalPosts === 0) {
+                return ['status' => 'skipped', 'website' => $website->name];
+            }
+
+            $website->update([
+                'posts_30d' => $posts30d,
+                'total_posts' => $totalPosts,
+                'latest_post_at' => $latestPostAt,
+            ]);
+
+            return [
+                'status' => 'success',
+                'website' => $website->name,
+                'posts_30d' => $posts30d,
+            ];
+        } catch (Throwable) {
+            return ['status' => 'skipped', 'website' => $website->name];
         }
     }
 

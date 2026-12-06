@@ -361,5 +361,29 @@ class WebsiteMonitoringTest extends TestCase
         $this->assertEquals('success', $rssResult['status']);
         $this->assertEquals(1, $diskopnaker->fresh()->posts_30d);
         $this->assertEquals(2, $diskopnaker->fresh()->total_posts);
+
+        $recentDay = now()->subDays(2)->format('Y-m-d');
+        $oldDay = now()->subDays(45)->format('Y-m-d');
+        Http::fake([
+            'https://dukcapil.sinjaikab.go.id/sitemap.xml' => Http::response(
+                "<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\"><url><loc>https://dukcapil.sinjaikab.go.id/</loc><lastmod>{$recentDay}</lastmod></url><url><loc>https://dukcapil.sinjaikab.go.id/detail_berita?slug=a</loc><lastmod>{$recentDay}</lastmod></url><url><loc>https://dukcapil.sinjaikab.go.id/detail_berita?slug=b</loc><lastmod>{$oldDay}</lastmod></url></urlset>",
+                200
+            ),
+        ]);
+
+        $dukcapil = Website::create([
+            'name' => 'Disdukcapil',
+            'slug' => 'dukcapil',
+            'category' => 'opd',
+            'platform' => 'CMS OPD',
+            'domain' => 'dukcapil.sinjaikab.go.id',
+            'url' => 'https://dukcapil.sinjaikab.go.id',
+            'is_active' => true,
+        ]);
+
+        $sitemapResult = $service->sync($dukcapil);
+        $this->assertEquals('success', $sitemapResult['status']);
+        $this->assertEquals(1, $dukcapil->fresh()->posts_30d);
+        $this->assertEquals(2, $dukcapil->fresh()->total_posts);
     }
 }

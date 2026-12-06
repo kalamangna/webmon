@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.4.3] - 2026-12-06
+
+### Ditambahkan
+- **Sinkronisasi Artikel `sitemap.xml` untuk `CMS OPD` (`TelemetrySyncService`)**: Menambahkan pembacaan artikel 30 hari terakhir dari `sitemap.xml` pada portal `CMS OPD` yang mencantumkan URL berita (seperti `dukcapil.sinjaikab.go.id`).
+
 ## [1.4.2] - 2026-12-06
 
 ### Ditambahkan

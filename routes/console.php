@@ -32,7 +32,7 @@ Artisan::command('pantau:sync-telemetry', function (TelemetrySyncService $syncer
         ->where('is_active', true)
         ->where('current_status', '!=', 'offline')
         ->where(function ($query) {
-            $query->whereIn('platform', ['WordPress', 'Blogger', 'CMS Desa', 'CMS Kelurahan', 'CMS Kecamatan'])
+            $query->whereIn('platform', ['WordPress', 'Blogger', 'CMS Desa', 'CMS Kelurahan', 'CMS Kecamatan', 'CMS OPD'])
                 ->orWhereNotNull('api_key');
         })
         ->get();
