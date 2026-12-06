@@ -109,7 +109,7 @@
         <form method="GET" action="{{ route('status.index') }}" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-12">
             <input type="hidden" name="category" value="{{ $filters['category'] }}">
 
-            <div class="sm:col-span-2 lg:col-span-4">
+            <div class="sm:col-span-2 lg:col-span-3">
                 <label for="search" class="sr-only">Cari nama instansi atau domain</label>
                 <input
                     id="search"
@@ -126,7 +126,6 @@
                 <select
                     id="platform"
                     name="platform"
-                    onchange="this.form.submit()"
                     class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="">Semua Platform</option>
@@ -146,7 +145,6 @@
                 <select
                     id="status"
                     name="status"
-                    onchange="this.form.submit()"
                     class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="all" @selected($filters['status'] === 'all')>Semua Status</option>
@@ -166,7 +164,6 @@
                 <select
                     id="sort"
                     name="sort"
-                    onchange="this.form.submit()"
                     class="h-10 w-full appearance-none rounded-lg border border-slate-300 bg-white pl-3 pr-9 text-sm text-slate-900 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
                 >
                     <option value="status" @selected($filters['sort'] === 'status')>Urutan Status</option>
@@ -180,7 +177,7 @@
                 </svg>
             </div>
 
-            <div class="flex items-center gap-2 lg:col-span-2">
+            <div class="flex items-center gap-2 lg:col-span-3">
                 <button
                     type="submit"
                     class="inline-flex h-10 flex-1 items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-medium text-white transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -189,7 +186,7 @@
                 </button>
                 <a
                     href="{{ route('status.index') }}"
-                    class="inline-flex h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    class="inline-flex h-10 flex-1 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                 >
                     Reset
                 </a>

@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.6.1] - 2026-12-06
+
+### Diubah
+- **Perapian Bilah Filter Portal Publik (`index.blade.php`)**: Menonaktifkan auto-submit pada dropdown `platform`, `status`, dan `sort` agar tombol `Filter` menjadi aksi pengiriman utama, serta memperlebar area tombol `Filter` dan `Reset` menjadi `lg:col-span-3` dengan lebar seimbang.
+
 ## [1.6.0] - 2026-12-06
 
 ### Ditambahkan
