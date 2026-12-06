@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.4.0] - 2026-12-06
+
+### Ditambahkan
+- **Sinkronisasi Artikel WordPress & Blogger (`TelemetrySyncService`)**: Menambahkan pembacaan total artikel, tanggal publikasi terakhir, dan jumlah artikel 30 hari terakhir melalui WordPress REST API (`/wp-json/wp/v2/posts`) dan feed JSON Blogger (`/feeds/posts/default`).
+
 ## [1.3.0] - 2026-12-06
 
 ### Ditambahkan

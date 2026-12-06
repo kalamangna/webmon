@@ -271,4 +271,54 @@ class WebsiteMonitoringTest extends TestCase
         ]);
         Notification::assertNothingSent();
     }
+
+    public function test_telemetry_sync_reads_wordpress_and_blogger_feeds(): void
+    {
+        Http::fake([
+            'https://bappeda.sinjaikab.go.id' => Http::response('OK', 200),
+            'https://bappeda.sinjaikab.go.id/wp-json/wp/v2/posts*after=*' => Http::response([['id' => 1]], 200, ['X-WP-Total' => '3']),
+            'https://bappeda.sinjaikab.go.id/wp-json/wp/v2/posts*' => Http::response([['id' => 1, 'date_gmt' => now()->subDays(2)->toIso8601String()]], 200, ['X-WP-Total' => '42']),
+            'https://itda.sinjaikab.go.id/feeds/posts/default*' => Http::response([
+                'feed' => [
+                    'openSearch$totalResults' => ['$t' => '120'],
+                    'entry' => [
+                        ['published' => ['$t' => now()->subDays(5)->toIso8601String()]],
+                        ['published' => ['$t' => now()->subDays(45)->toIso8601String()]],
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $wp = Website::create([
+            'name' => 'Bappeda',
+            'slug' => 'bappeda',
+            'category' => 'opd',
+            'platform' => 'WordPress',
+            'domain' => 'bappeda.sinjaikab.go.id',
+            'url' => 'https://bappeda.sinjaikab.go.id',
+            'is_active' => true,
+        ]);
+
+        $blogger = Website::create([
+            'name' => 'Inspektorat Daerah',
+            'slug' => 'itda',
+            'category' => 'opd',
+            'platform' => 'Blogger',
+            'domain' => 'itda.sinjaikab.go.id',
+            'url' => 'https://itda.sinjaikab.go.id',
+            'is_active' => true,
+        ]);
+
+        $service = new TelemetrySyncService;
+        $wpResult = $service->sync($wp);
+        $bloggerResult = $service->sync($blogger);
+
+        $this->assertEquals('success', $wpResult['status']);
+        $this->assertEquals(3, $wp->fresh()->posts_30d);
+        $this->assertEquals(42, $wp->fresh()->total_posts);
+
+        $this->assertEquals('success', $bloggerResult['status']);
+        $this->assertEquals(1, $blogger->fresh()->posts_30d);
+        $this->assertEquals(120, $blogger->fresh()->total_posts);
+    }
 }

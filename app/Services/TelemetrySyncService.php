@@ -13,10 +13,168 @@ use Throwable;
 
 class TelemetrySyncService
 {
+    private const USER_AGENT = 'WebMonSinjai/1.0 (+https://webmon.sinjaikab.go.id)';
+
     /**
-     * Menghubungi API internal website instansi/wilayah dan menyinkronkan data telemetri.
+     * Menghubungi API website instansi/wilayah dan menyinkronkan data telemetri atau aktivitas konten.
      */
     public function sync(Website $website): array
+    {
+        return match ($website->platform) {
+            'WordPress' => $this->syncWordPress($website),
+            'Blogger' => $this->syncBlogger($website),
+            default => $this->syncInternalCms($website),
+        };
+    }
+
+    /**
+     * Menyinkronkan jumlah artikel dan tanggal publikasi terbaru dari WordPress REST API.
+     */
+    protected function syncWordPress(Website $website): array
+    {
+        try {
+            $landing = Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders(['User-Agent' => self::USER_AGENT])
+                ->get($website->url);
+
+            $effectiveUrl = (string) ($landing->effectiveUri() ?? $website->url);
+            $baseUrl = rtrim((string) preg_replace('#/index\.php.*$#i', '', $effectiveUrl), '/');
+            if ($baseUrl === '') {
+                $baseUrl = rtrim($website->url, '/');
+            }
+
+            $latestResponse = Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders([
+                    'User-Agent' => self::USER_AGENT,
+                    'Accept' => 'application/json',
+                ])
+                ->get("{$baseUrl}/wp-json/wp/v2/posts", [
+                    'per_page' => 1,
+                    '_fields' => 'id,date_gmt,date',
+                ]);
+
+            if (! $latestResponse->successful()) {
+                throw new \RuntimeException("WordPress REST API returned {$latestResponse->status()}");
+            }
+
+            $latestPosts = $latestResponse->json();
+            if (! is_array($latestPosts)) {
+                throw new \RuntimeException('Invalid WordPress REST API response');
+            }
+
+            $totalPosts = (int) ($latestResponse->header('X-WP-Total') ?: count($latestPosts));
+            $firstDate = $latestPosts[0]['date_gmt'] ?? $latestPosts[0]['date'] ?? null;
+            $latestPostAt = $firstDate ? Carbon::parse($firstDate, 'UTC') : null;
+
+            $recentResponse = Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders([
+                    'User-Agent' => self::USER_AGENT,
+                    'Accept' => 'application/json',
+                ])
+                ->get("{$baseUrl}/wp-json/wp/v2/posts", [
+                    'per_page' => 1,
+                    '_fields' => 'id',
+                    'after' => now()->subDays(30)->toIso8601String(),
+                ]);
+
+            $posts30d = 0;
+            if ($recentResponse->successful() && is_array($recentResponse->json())) {
+                $posts30d = (int) ($recentResponse->header('X-WP-Total') ?: count($recentResponse->json()));
+            }
+
+            $website->update([
+                'posts_30d' => $posts30d,
+                'total_posts' => $totalPosts,
+                'latest_post_at' => $latestPostAt,
+            ]);
+
+            return [
+                'status' => 'success',
+                'website' => $website->name,
+                'posts_30d' => $posts30d,
+            ];
+        } catch (Throwable $e) {
+            return [
+                'status' => 'failed',
+                'website' => $website->name,
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Menyinkronkan jumlah artikel dan tanggal publikasi terbaru dari feed JSON Blogger.
+     */
+    protected function syncBlogger(Website $website): array
+    {
+        try {
+            $endpoint = rtrim($website->url, '/').'/feeds/posts/default?alt=json&max-results=50';
+            $response = Http::timeout(10)
+                ->connectTimeout(5)
+                ->withHeaders([
+                    'User-Agent' => self::USER_AGENT,
+                    'Accept' => 'application/json',
+                ])
+                ->get($endpoint);
+
+            if (! $response->successful()) {
+                throw new \RuntimeException("Blogger feed returned {$response->status()}");
+            }
+
+            $feed = $response->json('feed');
+            if (! is_array($feed)) {
+                throw new \RuntimeException('Invalid Blogger feed payload');
+            }
+
+            $entries = $feed['entry'] ?? [];
+            $cutoff = now()->subDays(30);
+            $posts30d = 0;
+            $latestPostAt = null;
+
+            foreach ($entries as $entry) {
+                $publishedRaw = $entry['published']['$t'] ?? null;
+                if (! $publishedRaw) {
+                    continue;
+                }
+
+                $publishedAt = Carbon::parse($publishedRaw);
+                if (! $latestPostAt || $publishedAt->greaterThan($latestPostAt)) {
+                    $latestPostAt = $publishedAt;
+                }
+                if ($publishedAt->greaterThanOrEqualTo($cutoff)) {
+                    $posts30d++;
+                }
+            }
+
+            $totalPosts = (int) ($feed['openSearch$totalResults']['$t'] ?? count($entries));
+
+            $website->update([
+                'posts_30d' => $posts30d,
+                'total_posts' => $totalPosts,
+                'latest_post_at' => $latestPostAt,
+            ]);
+
+            return [
+                'status' => 'success',
+                'website' => $website->name,
+                'posts_30d' => $posts30d,
+            ];
+        } catch (Throwable $e) {
+            return [
+                'status' => 'failed',
+                'website' => $website->name,
+                'error' => $e->getMessage(),
+            ];
+        }
+    }
+
+    /**
+     * Menghubungi API internal CMS Desa atau Kelurahan untuk menyinkronkan telemetri penuh.
+     */
+    protected function syncInternalCms(Website $website): array
     {
         $endpoint = rtrim($website->url, '/').'/api/v1/internal/telemetry';
         $token = $website->api_key;
@@ -25,7 +183,7 @@ class TelemetrySyncService
             $req = Http::timeout(15)
                 ->connectTimeout(5)
                 ->withHeaders([
-                    'User-Agent' => 'WebMonSinjai/1.0 (+https://webmon.sinjaikab.go.id)',
+                    'User-Agent' => self::USER_AGENT,
                     'Accept' => 'application/json',
                 ]);
 
