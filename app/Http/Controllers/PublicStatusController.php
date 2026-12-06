@@ -17,6 +17,7 @@ class PublicStatusController extends Controller
         'slug',
         'category',
         'parent_region',
+        'platform',
         'domain',
         'url',
         'current_status',
@@ -85,7 +86,8 @@ class PublicStatusController extends Controller
             $websitesQuery->where(function ($query) use ($search) {
                 $query->where('name', 'like', "%{$search}%")
                     ->orWhere('domain', 'like', "%{$search}%")
-                    ->orWhere('parent_region', 'like', "%{$search}%");
+                    ->orWhere('parent_region', 'like', "%{$search}%")
+                    ->orWhere('platform', 'like', "%{$search}%");
             });
         }
 

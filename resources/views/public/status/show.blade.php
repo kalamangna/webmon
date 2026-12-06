@@ -46,6 +46,9 @@
                 @if (! empty($website['parent_region']))
                     • {{ $website['parent_region'] }}
                 @endif
+                @if (! empty($website['platform']))
+                    • {{ $website['platform'] }}
+                @endif
             </p>
         </div>
 

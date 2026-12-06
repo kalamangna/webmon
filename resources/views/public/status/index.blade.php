@@ -206,6 +206,9 @@
                             <div>
                                 <dt class="text-slate-500 dark:text-slate-400">Kategori</dt>
                                 <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">{{ $categoryText }}</dd>
+                                @if ($website->platform)
+                                    <dd class="text-slate-500 dark:text-slate-400">{{ $website->platform }}</dd>
+                                @endif
                             </div>
                             <div>
                                 <dt class="text-slate-500 dark:text-slate-400">Latensi</dt>
@@ -281,7 +284,9 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     <div class="font-medium text-slate-800 dark:text-slate-200">{{ $categoryText }}</div>
-                                    @if ($website->parent_region)
+                                    @if ($website->platform)
+                                        <div class="text-xs text-slate-600 dark:text-slate-300">{{ $website->platform }}</div>
+                                    @elseif ($website->parent_region)
                                         <div class="text-xs text-slate-500 dark:text-slate-400">{{ $website->parent_region }}</div>
                                     @endif
                                 </td>

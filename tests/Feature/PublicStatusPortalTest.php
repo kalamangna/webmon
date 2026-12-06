@@ -20,6 +20,7 @@ class PublicStatusPortalTest extends TestCase
             'slug' => 'desa-tompobulu',
             'category' => 'desa',
             'parent_region' => 'Kecamatan Bulupoddo',
+            'platform' => 'CMS Desa',
             'domain' => 'tompobulu.desa.id',
             'url' => 'https://tompobulu.desa.id',
             'api_key' => 'super-secret-token-should-never-leak',
@@ -40,6 +41,7 @@ class PublicStatusPortalTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('WebMon Sinjai');
         $response->assertSee('Desa Tompobulu');
+        $response->assertSee('CMS Desa');
         $response->assertSee('tompobulu.desa.id');
         $response->assertSee('Online');
         $response->assertSee('7 artikel');

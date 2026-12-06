@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.3.0] - 2026-12-06
+
+### Ditambahkan
+- **Informasi Platform Website**: Menambahkan kolom `platform` pada tabel `websites`, pencarian berdasarkan platform di `PublicStatusController`, serta tampilan platform di `index.blade.php` dan `show.blade.php`.
+
 ## [1.2.1] - 2026-12-06
 
 ### Diperbaiki

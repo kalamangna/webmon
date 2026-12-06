@@ -16,6 +16,7 @@ class Website extends Model
         'slug',
         'category',
         'parent_region',
+        'platform',
         'domain',
         'url',
         'api_key',
