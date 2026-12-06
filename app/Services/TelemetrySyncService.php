@@ -15,16 +15,40 @@ class TelemetrySyncService
 {
     private const USER_AGENT = 'WebMonSinjai/1.0 (+https://webmon.sinjaikab.go.id)';
 
+    private const INTERNAL_CMS_PLATFORMS = [
+        'CMS Desa',
+        'CMS Kelurahan',
+        'CMS Kecamatan',
+    ];
+
     /**
      * Menghubungi API website instansi/wilayah dan menyinkronkan data telemetri atau aktivitas konten.
      */
     public function sync(Website $website): array
     {
-        return match ($website->platform) {
-            'WordPress' => $this->syncWordPress($website),
-            'Blogger' => $this->syncBlogger($website),
-            default => $this->syncInternalCms($website),
-        };
+        if ($website->current_status === 'offline') {
+            return [
+                'status' => 'skipped',
+                'website' => $website->name,
+            ];
+        }
+
+        if ($website->platform === 'WordPress') {
+            return $this->syncWordPress($website);
+        }
+
+        if ($website->platform === 'Blogger') {
+            return $this->syncBlogger($website);
+        }
+
+        if (in_array($website->platform, self::INTERNAL_CMS_PLATFORMS, true) || filled($website->api_key)) {
+            return $this->syncInternalCms($website);
+        }
+
+        return [
+            'status' => 'skipped',
+            'website' => $website->name,
+        ];
     }
 
     /**

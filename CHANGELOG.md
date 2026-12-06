@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.4.1] - 2026-12-06
+
+### Diubah
+- **Optimasi Sinkronisasi Telemetri (`TelemetrySyncService`, `routes/console.php`)**: Melewati website berstatus `offline` dan platform non-telemetri (`SIDEKA-NG`, `MANDIRI`, `CMS OPD`) agar `pantau:sync-telemetry` hanya menghubungi platform yang mendukung (`WordPress`, `Blogger`, `CMS Desa`, `CMS Kelurahan`, `CMS Kecamatan`).
+
 ## [1.4.0] - 2026-12-06
 
 ### Ditambahkan

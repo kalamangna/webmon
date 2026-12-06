@@ -27,8 +27,15 @@ Artisan::command('pantau:check-uptime', function (UptimeCheckerService $checker)
 })->purpose('Cek ketersediaan HTTP dan SSL seluruh domain instansi & wilayah');
 
 Artisan::command('pantau:sync-telemetry', function (TelemetrySyncService $syncer) {
-    $this->info('Memulai sinkronisasi telemetri mendalam...');
-    $websites = Website::where('is_active', true)->get();
+    $this->info('Memulai sinkronisasi telemetri dan artikel...');
+    $websites = Website::query()
+        ->where('is_active', true)
+        ->where('current_status', '!=', 'offline')
+        ->where(function ($query) {
+            $query->whereIn('platform', ['WordPress', 'Blogger', 'CMS Desa', 'CMS Kelurahan', 'CMS Kecamatan'])
+                ->orWhereNotNull('api_key');
+        })
+        ->get();
 
     foreach ($websites as $website) {
         $result = $syncer->sync($website);

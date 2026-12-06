@@ -320,5 +320,19 @@ class WebsiteMonitoringTest extends TestCase
         $this->assertEquals('success', $bloggerResult['status']);
         $this->assertEquals(1, $blogger->fresh()->posts_30d);
         $this->assertEquals(120, $blogger->fresh()->total_posts);
+
+        $sideka = Website::create([
+            'name' => 'Desa Biji Nangka',
+            'slug' => 'desa-biji-nangka',
+            'category' => 'desa',
+            'platform' => 'SIDEKA-NG',
+            'domain' => 'bijinangka.desa.id',
+            'url' => 'https://bijinangka.desa.id',
+            'current_status' => 'waf_protected',
+            'is_active' => true,
+        ]);
+
+        $skippedResult = $service->sync($sideka);
+        $this->assertEquals('skipped', $skippedResult['status']);
     }
 }
