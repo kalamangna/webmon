@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.5.0] - 2026-12-06
+
+### Ditambahkan
+- **Integrasi Sinkronisasi Domain dari Sinjai Emails (`SinjaiEmailsSyncService`)**: Menambahkan integrasi API Gateway `GET /api/v1/websites` dari `sinjai-emails`, perintah `pantau:sync-domains` yang terjadwal harian pukul `04:00`, serta konfigurasi `SINJAI_EMAILS_API_URL` dan `SINJAI_EMAILS_API_TOKEN`.
+
 ## [1.4.3] - 2026-12-06
 
 ### Ditambahkan

@@ -40,4 +40,9 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID', ''),
     ],
 
+    'sinjai_emails' => [
+        'url' => env('SINJAI_EMAILS_API_URL', ''),
+        'token' => env('SINJAI_EMAILS_API_TOKEN', ''),
+    ],
+
 ];

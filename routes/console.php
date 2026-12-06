@@ -3,6 +3,7 @@
 use App\Models\TelemetrySnapshot;
 use App\Models\UptimeLog;
 use App\Models\Website;
+use App\Services\SinjaiEmailsSyncService;
 use App\Services\TelemetrySyncService;
 use App\Services\UptimeCheckerService;
 use Illuminate\Foundation\Inspiring;
@@ -54,7 +55,21 @@ Artisan::command('pantau:prune-logs', function () {
     $this->info("Pemangkasan log selesai: {$uptimeDeleted} uptime log dan {$telemetryDeleted} snapshot telemetri dihapus.");
 })->purpose('Hapus log uptime dan snapshot telemetri yang lebih lama dari 30 hari');
 
+Artisan::command('pantau:sync-domains', function (SinjaiEmailsSyncService $syncer) {
+    $this->info('Menarik daftar domain dari Sinjai Emails...');
+    $result = $syncer->sync();
+
+    if (($result['status'] ?? '') !== 'success') {
+        $this->warn($result['error'] ?? 'Sinkronisasi domain gagal.');
+
+        return;
+    }
+
+    $this->info("Sinkronisasi domain selesai: {$result['created']} baru, {$result['updated']} diperbarui, {$result['skipped']} dilewati.");
+})->purpose('Sinkronisasi daftar website OPD, Kecamatan, Kelurahan, dan Desa dari API Sinjai Emails');
+
 // Penjadwalan berkala
 Schedule::command('pantau:check-uptime')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('pantau:sync-telemetry')->everyTwoHours()->withoutOverlapping();
+Schedule::command('pantau:sync-domains')->dailyAt('04:00')->withoutOverlapping();
 Schedule::command('pantau:prune-logs')->dailyAt('03:00');
