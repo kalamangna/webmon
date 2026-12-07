@@ -95,12 +95,74 @@
         </div>
     </section>
 
+    @if (count($latencyChartPoints) >= 2)
+        <section class="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white">Tren Latensi</h2>
+                @if ($minLatency24h !== null && $avgLatency24h !== null && $maxLatency24h !== null)
+                    <span class="text-xs text-slate-500 dark:text-slate-400">
+                        Minimum {{ $minLatency24h }} ms • Rata-rata {{ $avgLatency24h }} ms • Maksimum {{ $maxLatency24h }} ms
+                    </span>
+                @endif
+            </div>
+
+            <svg
+                viewBox="0 0 600 160"
+                class="mt-4 h-40 w-full"
+                role="img"
+                aria-label="Grafik tren latensi pemeriksaan terakhir"
+            >
+                <line x1="16" y1="14" x2="584" y2="14" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
+                <line x1="16" y1="78" x2="584" y2="78" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
+                <line x1="16" y1="142" x2="584" y2="142" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
+
+                @if ($slowLineY !== null)
+                    <line
+                        x1="16"
+                        y1="{{ $slowLineY }}"
+                        x2="584"
+                        y2="{{ $slowLineY }}"
+                        stroke-width="1.5"
+                        stroke-dasharray="4 4"
+                        class="stroke-amber-400 dark:stroke-amber-500"
+                    />
+                @endif
+
+                <polyline
+                    fill="none"
+                    stroke-width="2.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="stroke-blue-600 dark:stroke-blue-400"
+                    points="{{ $latencyPolyline }}"
+                />
+
+                @foreach ($latencyChartPoints as $point)
+                    @php
+                        $dotClass = ! $point['is_online']
+                            ? 'fill-rose-500'
+                            : ($point['is_slow'] ? 'fill-amber-500' : 'fill-blue-600 dark:fill-blue-400');
+                    @endphp
+                    <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="3" class="{{ $dotClass }}">
+                        <title>{{ $point['checked_at_label'] }} • {{ $point['ms'] }} ms</title>
+                    </circle>
+                @endforeach
+            </svg>
+
+            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span>{{ $latencyChartPoints[0]['checked_at_label'] }}</span>
+                <span>Skala 0 sampai {{ $latencyMaxScale }} ms</span>
+                <span>{{ $latencyChartPoints[count($latencyChartPoints) - 1]['checked_at_label'] }}</span>
+            </div>
+        </section>
+    @endif
+
     <section class="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-base font-semibold text-slate-900 dark:text-white">Riwayat Pemeriksaan Terakhir</h2>
             @if ($hasArticleTelemetry)
                 <span class="text-xs text-slate-500 dark:text-slate-400">
-                    Berita 30 hari terakhir: {{ $website['posts_30d'] }} artikel
+                    {{ $website['posts_30d'] }} artikel dalam 30 hari terakhir
                     @if (! empty($website['latest_post_at']))
                         • Terakhir {{ \Illuminate\Support\Carbon::parse($website['latest_post_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
                     @endif
@@ -109,22 +171,39 @@
         </div>
 
         @if ($recentLogs->isEmpty())
-            <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">Belum ada catatan pemeriksaan uptime.</p>
+            <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">Belum ada riwayat pemeriksaan</p>
         @else
             <div class="mt-4 flex flex-wrap gap-1" aria-label="Visualisasi status pemeriksaan terakhir">
                 @foreach ($recentLogs->reverse() as $log)
+                    @php
+                        $isSlowBar = $log->is_online && $log->response_time_ms !== null && $log->response_time_ms > $slowThresholdMs;
+                        $barColor = ! $log->is_online ? 'bg-rose-500' : ($isSlowBar ? 'bg-amber-500' : 'bg-emerald-500');
+                        $barStatusLabel = ! $log->is_online ? 'Gangguan' : ($isSlowBar ? 'Lambat' : 'Online');
+                        $barTimeLabel = $log->checked_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA';
+                        $barTooltip = $log->response_time_ms !== null
+                            ? "{$barTimeLabel} • {$barStatusLabel} • ".round($log->response_time_ms).' ms'
+                            : "{$barTimeLabel} • {$barStatusLabel}";
+                    @endphp
                     <span
-                        title="{{ $log->checked_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA"
-                        class="h-6 w-2 rounded-sm {{ $log->is_online ? 'bg-emerald-500' : 'bg-rose-500' }}"
+                        title="{{ $barTooltip }}"
+                        class="h-6 w-2 rounded-sm {{ $barColor }}"
                     ></span>
                 @endforeach
+            </div>
+
+            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span>{{ $recentLogs->count() }} pemeriksaan terakhir</span>
+                @if ($uptimePercentage24h !== null)
+                    <span>Ketersediaan 24 jam: {{ $uptimePercentage24h }}%</span>
+                @endif
+                <span>Terbaru</span>
             </div>
 
             <div class="mt-6 overflow-x-auto">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
                     <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         <tr>
-                            <th scope="col" class="px-4 py-3">Waktu Cek</th>
+                            <th scope="col" class="px-4 py-3">Waktu Pemeriksaan</th>
                             <th scope="col" class="px-4 py-3">Status</th>
                             <th scope="col" class="px-4 py-3">Kode HTTP</th>
                             <th scope="col" class="px-4 py-3">Latensi</th>
@@ -132,13 +211,22 @@
                     </thead>
                     <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                         @foreach ($recentLogs as $log)
+                            @php
+                                $isSlowLog = $log->is_online && $log->response_time_ms !== null && $log->response_time_ms > $slowThresholdMs;
+                                $logBadgeClass = ! $log->is_online
+                                    ? 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                                    : ($isSlowLog
+                                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+                                        : 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300');
+                                $logStatusLabel = ! $log->is_online ? 'Gangguan' : ($isSlowLog ? 'Lambat' : 'Online');
+                            @endphp
                             <tr>
                                 <td class="px-4 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-300">
                                     {{ $log->checked_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA
                                 </td>
                                 <td class="px-4 py-2.5 whitespace-nowrap">
-                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $log->is_online ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300' }}">
-                                        {{ $log->is_online ? 'Online' : 'Gangguan' }}
+                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $logBadgeClass }}">
+                                        {{ $logStatusLabel }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-2.5 whitespace-nowrap text-slate-700 dark:text-slate-300">

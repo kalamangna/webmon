@@ -39,16 +39,57 @@
             'kelurahan' => 'Kelurahan',
             'desa' => 'Desa',
         ];
+
+        $issueCount = $summary['offline'] + $summary['degraded'];
+        $issueStatusTarget = $summary['offline'] > 0 ? 'offline' : 'degraded';
+        $issueButtonLabel = $summary['offline'] > 0 ? 'Lihat Gangguan' : 'Lihat Website Lambat';
+
+        if ($issueCount === 0) {
+            $bannerClass = 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200';
+            $bannerTitle = 'Semua website aktif berjalan normal';
+        } elseif ($summary['offline'] > 0) {
+            $bannerClass = 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
+            $bannerTitle = $summary['degraded'] > 0
+                ? "{$summary['offline']} website mengalami gangguan dan {$summary['degraded']} website lambat"
+                : "{$summary['offline']} website mengalami gangguan";
+        } else {
+            $bannerClass = 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200';
+            $bannerTitle = "{$summary['degraded']} website lambat";
+        }
     @endphp
 
-    <section aria-label="Ringkasan Status" class="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+    <section aria-label="Status Global" class="rounded-xl border p-4 {{ $bannerClass }}">
+        <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-center">
+            <div>
+                <p class="text-sm font-semibold">{{ $bannerTitle }}</p>
+                @if ($summary['last_checked_at'])
+                    <p class="mt-0.5 text-xs opacity-80">
+                        Pembaruan {{ \Illuminate\Support\Carbon::parse($summary['last_checked_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA
+                    </p>
+                @endif
+            </div>
+            @if ($issueCount > 0)
+                <a
+                    href="{{ route('status.index', ['status' => $issueStatusTarget]) }}"
+                    class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white px-4 text-xs font-semibold text-slate-900 shadow-xs transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+                >
+                    {{ $issueButtonLabel }}
+                </a>
+            @endif
+        </div>
+    </section>
+
+    <section aria-label="Ringkasan Status" class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Website Terpantau</p>
             <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['total'] }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Instansi dan wilayah aktif</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">OPD, kecamatan, kelurahan, dan desa</p>
         </div>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+        <a
+            href="{{ route('status.index', ['status' => 'online']) }}"
+            class="block rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:p-4 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-800"
+        >
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Online</p>
             <p class="mt-1.5 text-xl font-bold text-emerald-600 sm:mt-2 sm:text-2xl dark:text-emerald-400">{{ $summary['online'] + $summary['waf_protected'] }}</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -58,22 +99,35 @@
                     Dapat diakses normal
                 @endif
             </p>
-        </div>
+        </a>
 
-        <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Perhatian</p>
-            <p class="mt-1.5 text-xl font-bold text-rose-600 sm:mt-2 sm:text-2xl dark:text-rose-400">{{ $summary['degraded'] + $summary['offline'] }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat, {{ $summary['unregistered'] }} belum aktif
-            </p>
-        </div>
+        @if ($issueCount > 0)
+            <a
+                href="{{ route('status.index', ['status' => $issueStatusTarget]) }}"
+                class="block rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-rose-300 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:p-4 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-rose-800"
+            >
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Perhatian</p>
+                <p class="mt-1.5 text-xl font-bold text-rose-600 sm:mt-2 sm:text-2xl dark:text-rose-400">{{ $issueCount }}</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat, {{ $summary['unregistered'] }} belum aktif
+                </p>
+            </a>
+        @else
+            <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Perhatian</p>
+                <p class="mt-1.5 text-xl font-bold text-rose-600 sm:mt-2 sm:text-2xl dark:text-rose-400">{{ $issueCount }}</p>
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat, {{ $summary['unregistered'] }} belum aktif
+                </p>
+            </div>
+        @endif
 
         <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Latensi</p>
             <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['avg_latency_ms'] }} ms</p>
             <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
                 @if ($summary['last_checked_at'])
-                    Pembaruan {{ \Illuminate\Support\Carbon::parse($summary['last_checked_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i') }} WITA
+                    Respons server aktif
                 @else
                     Belum ada pemeriksaan
                 @endif
@@ -169,7 +223,7 @@
                     <option value="status" @selected($filters['sort'] === 'status')>Urutan Status</option>
                     <option value="latency_asc" @selected($filters['sort'] === 'latency_asc')>Latensi Tercepat</option>
                     <option value="latency_desc" @selected($filters['sort'] === 'latency_desc')>Latensi Terlambat</option>
-                    <option value="posts_desc" @selected($filters['sort'] === 'posts_desc')>Berita Terbanyak</option>
+                    <option value="posts_desc" @selected($filters['sort'] === 'posts_desc')>Artikel Terbanyak</option>
                     <option value="name_asc" @selected($filters['sort'] === 'name_asc')>Nama A sampai Z</option>
                 </select>
                 <svg class="pointer-events-none absolute inset-y-0 right-3 my-auto h-4 w-4 text-slate-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -192,13 +246,100 @@
                 </a>
             </div>
         </form>
+
+        @php
+            $statusFilterLabels = [
+                'online' => 'Online',
+                'waf_protected' => 'Dilindungi WAF',
+                'degraded' => 'Lambat',
+                'offline' => 'Gangguan',
+                'unregistered' => 'Belum Aktif',
+            ];
+
+            $sortFilterLabels = [
+                'latency_asc' => 'Latensi Tercepat',
+                'latency_desc' => 'Latensi Terlambat',
+                'posts_desc' => 'Artikel Terbanyak',
+                'name_asc' => 'Nama A sampai Z',
+            ];
+
+            $currentFilterParams = array_filter([
+                'category' => $filters['category'] !== 'all' ? $filters['category'] : null,
+                'platform' => $filters['platform'] !== '' ? $filters['platform'] : null,
+                'status' => $filters['status'] !== 'all' ? $filters['status'] : null,
+                'sort' => $filters['sort'] !== 'status' ? $filters['sort'] : null,
+                'search' => $filters['search'] !== '' ? $filters['search'] : null,
+            ]);
+
+            $activeChips = [];
+
+            if ($filters['category'] !== 'all') {
+                $params = $currentFilterParams;
+                unset($params['category']);
+                $activeChips[] = [
+                    'label' => 'Kategori: '.($categoryLabels[$filters['category']] ?? ucfirst($filters['category'])),
+                    'url' => route('status.index', $params),
+                ];
+            }
+
+            if ($filters['platform'] !== '') {
+                $params = $currentFilterParams;
+                unset($params['platform']);
+                $activeChips[] = [
+                    'label' => 'Platform: '.$filters['platform'],
+                    'url' => route('status.index', $params),
+                ];
+            }
+
+            if ($filters['status'] !== 'all') {
+                $params = $currentFilterParams;
+                unset($params['status']);
+                $activeChips[] = [
+                    'label' => 'Status: '.($statusFilterLabels[$filters['status']] ?? $filters['status']),
+                    'url' => route('status.index', $params),
+                ];
+            }
+
+            if ($filters['sort'] !== 'status') {
+                $params = $currentFilterParams;
+                unset($params['sort']);
+                $activeChips[] = [
+                    'label' => 'Urutan: '.($sortFilterLabels[$filters['sort']] ?? $filters['sort']),
+                    'url' => route('status.index', $params),
+                ];
+            }
+
+            if ($filters['search'] !== '') {
+                $params = $currentFilterParams;
+                unset($params['search']);
+                $activeChips[] = [
+                    'label' => 'Pencarian: '.$filters['search'],
+                    'url' => route('status.index', $params),
+                ];
+            }
+        @endphp
+
+        @if ($activeChips !== [])
+            <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3 dark:border-slate-800">
+                @foreach ($activeChips as $chip)
+                    <a
+                        href="{{ $chip['url'] }}"
+                        aria-label="Hapus {{ $chip['label'] }}"
+                        class="inline-flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                    >
+                        <span>{{ $chip['label'] }}</span>
+                        <span aria-hidden="true" class="text-slate-400 dark:text-slate-400">&times;</span>
+                    </a>
+                @endforeach
+            </div>
+        @endif
     </section>
 
     <section class="mt-6 overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         @if ($websites->isEmpty())
             <div class="px-6 py-12 text-center">
                 <p class="text-sm font-medium text-slate-700 dark:text-slate-300">
-                    Belum ada website yang sesuai dengan filter pencarian
+                    Tidak ada website yang sesuai filter
                 </p>
                 <div class="mt-4">
                     <a
@@ -245,7 +386,7 @@
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-slate-500 dark:text-slate-400">Berita 30 Hari</dt>
+                                <dt class="text-slate-500 dark:text-slate-400">Artikel 30 Hari</dt>
                                 <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
                                     @if ($website->posts_30d > 0 || $website->total_posts > 0 || $website->latest_post_at !== null)
                                         {{ $website->posts_30d }} artikel
@@ -290,7 +431,7 @@
                             <th scope="col" class="px-4 py-3">Status</th>
                             <th scope="col" class="px-4 py-3">Latensi</th>
                             <th scope="col" class="px-4 py-3 hidden lg:table-cell">Sertifikat SSL</th>
-                            <th scope="col" class="px-4 py-3 hidden lg:table-cell">Berita 30 Hari</th>
+                            <th scope="col" class="px-4 py-3 hidden lg:table-cell">Artikel 30 Hari</th>
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>

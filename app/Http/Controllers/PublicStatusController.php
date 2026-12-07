@@ -8,6 +8,8 @@ use Illuminate\View\View;
 
 class PublicStatusController extends Controller
 {
+    private const SLOW_THRESHOLD_MS = 4000;
+
     /**
      * Kolom publik yang aman ditampilkan tanpa data sensitif internal.
      */
@@ -155,8 +157,49 @@ class PublicStatusController extends Controller
         $uptimePercentage24h = $total24h > 0
             ? round(($logs24h->where('is_online', true)->count() / $total24h) * 100, 1)
             : null;
-        $avgLatency24h = $total24h > 0
-            ? round((float) ($logs24h->whereNotNull('response_time_ms')->avg('response_time_ms') ?? 0))
+        $latencies24h = $logs24h->pluck('response_time_ms')->filter(fn ($value) => $value !== null);
+        $avgLatency24h = $latencies24h->isNotEmpty()
+            ? round((float) $latencies24h->avg())
+            : null;
+        $minLatency24h = $latencies24h->isNotEmpty()
+            ? round((float) $latencies24h->min())
+            : null;
+        $maxLatency24h = $latencies24h->isNotEmpty()
+            ? round((float) $latencies24h->max())
+            : null;
+
+        $chartLogs = $recentLogs
+            ->reverse()
+            ->filter(fn ($log) => $log->response_time_ms !== null)
+            ->values();
+
+        $latencyMaxScale = $chartLogs->isNotEmpty()
+            ? max(500, (int) ceil(((float) $chartLogs->max('response_time_ms')) / 100) * 100)
+            : 500;
+
+        $chartCount = $chartLogs->count();
+        $latencyChartPoints = $chartLogs->map(function ($log, int $index) use ($chartCount, $latencyMaxScale) {
+            $x = $chartCount > 1 ? round(16 + ($index / ($chartCount - 1)) * 568, 1) : 300.0;
+            $ms = round((float) $log->response_time_ms);
+            $y = round(142 - (min($ms, $latencyMaxScale) / $latencyMaxScale) * 128, 1);
+
+            return [
+                'x' => $x,
+                'y' => $y,
+                'ms' => $ms,
+                'is_online' => (bool) $log->is_online,
+                'is_slow' => $ms > self::SLOW_THRESHOLD_MS,
+                'checked_at_label' => $log->checked_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA',
+            ];
+        })->all();
+
+        $latencyPolyline = implode(' ', array_map(
+            fn (array $point) => "{$point['x']},{$point['y']}",
+            $latencyChartPoints
+        ));
+
+        $slowLineY = $latencyMaxScale >= self::SLOW_THRESHOLD_MS
+            ? round(142 - (self::SLOW_THRESHOLD_MS / $latencyMaxScale) * 128, 1)
             : null;
 
         return view('public.status.show', [
@@ -164,6 +207,13 @@ class PublicStatusController extends Controller
             'recentLogs' => $recentLogs,
             'uptimePercentage24h' => $uptimePercentage24h,
             'avgLatency24h' => $avgLatency24h,
+            'minLatency24h' => $minLatency24h,
+            'maxLatency24h' => $maxLatency24h,
+            'latencyChartPoints' => $latencyChartPoints,
+            'latencyPolyline' => $latencyPolyline,
+            'latencyMaxScale' => $latencyMaxScale,
+            'slowLineY' => $slowLineY,
+            'slowThresholdMs' => self::SLOW_THRESHOLD_MS,
         ]);
     }
 }

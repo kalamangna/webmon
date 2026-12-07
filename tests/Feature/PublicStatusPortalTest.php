@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\UptimeLog;
 use App\Models\Website;
 use Database\Seeders\WebsiteSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -226,5 +227,65 @@ class PublicStatusPortalTest extends TestCase
             ->assertSee("Let's Encrypt")
             ->assertSee('Berakhir')
             ->assertSee('Terakhir');
+    }
+
+    public function test_public_status_renders_global_banner_active_filter_chips_and_latency_trend(): void
+    {
+        $website = Website::create([
+            'name' => 'Desa Bonto Tengnga',
+            'slug' => 'desa-bonto-tengnga',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Borong',
+            'domain' => 'bontotengnga.desa.id',
+            'url' => 'https://bontotengnga.desa.id',
+            'platform' => 'CMS Desa',
+            'current_status' => 'online',
+            'is_active' => true,
+        ]);
+
+        UptimeLog::create([
+            'website_id' => $website->id,
+            'is_online' => true,
+            'http_status' => 200,
+            'response_time_ms' => 320,
+            'checked_at' => now()->subHours(2),
+        ]);
+
+        UptimeLog::create([
+            'website_id' => $website->id,
+            'is_online' => true,
+            'http_status' => 200,
+            'response_time_ms' => 4500,
+            'checked_at' => now()->subHour(),
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Semua website aktif berjalan normal');
+
+        $this->get('/?platform=CMS%20Desa&sort=name_asc')
+            ->assertStatus(200)
+            ->assertSee('Platform: CMS Desa')
+            ->assertSee('Urutan: Nama A sampai Z');
+
+        $this->get('/status/desa-bonto-tengnga')
+            ->assertStatus(200)
+            ->assertSee('Tren Latensi')
+            ->assertSee('bg-amber-500', false);
+
+        Website::create([
+            'name' => 'Desa Arabika',
+            'slug' => 'desa-arabika',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Barat',
+            'domain' => 'arabika.desa.id',
+            'url' => 'https://arabika.desa.id',
+            'current_status' => 'offline',
+            'is_active' => true,
+        ]);
+
+        $this->get('/')
+            ->assertStatus(200)
+            ->assertSee('Lihat Gangguan');
     }
 }

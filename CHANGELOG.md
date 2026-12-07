@@ -2,6 +2,16 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.0] - 2026-12-07
+
+### Ditambahkan
+- **Banner Status Global & Kartu KPI Klik-Cepat (`index.blade.php`)**: Menambahkan banner ringkasan kondisi global di bagian atas portal lengkap dengan tombol cepat (`Lihat Gangguan` atau `Lihat Website Lambat`), serta menjadikan kartu `Status Online` dan `Perlu Perhatian` dapat diklik langsung untuk memfilter daftar.
+- **Indikator Chip Filter Aktif (`index.blade.php`)**: Menampilkan chip untuk setiap filter yang sedang aktif (`Kategori`, `Platform`, `Status`, `Urutan`, `Pencarian`) dengan tombol hapus per filter.
+- **Grafik Tren Latensi SVG & Heartbeat Bar 3-Status (`PublicStatusController`, `show.blade.php`)**: Menambahkan visualisasi grafik tren latensi pemeriksaan terakhir beserta statistik `Minimum`, `Rata-rata`, `Maksimum` 24 jam dan garis ambang lambat `4000 ms`, serta membedakan status `Online`, `Lambat`, dan `Gangguan` pada heartbeat bar dan tabel riwayat pemeriksaan.
+
+### Diubah
+- **Standarisasi Copywriting Portal Publik (`index.blade.php`, `show.blade.php`)**: Menghilangkan duplikasi waktu pembaruan, menyeragamkan istilah `Artikel` dan `Pemeriksaan`, serta merapikan teks tampilan kosong.
+
 ## [1.6.1] - 2026-12-06
 
 ### Diubah
