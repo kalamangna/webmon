@@ -45,7 +45,7 @@
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
             <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600">
@@ -81,22 +81,37 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         @yield('content')
     </main>
 
     <footer class="mt-12 border-t border-slate-200 bg-white py-6 dark:border-slate-800 dark:bg-slate-900">
         <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
-            <span>{{ config('app.name', 'WebMon Sinjai') }}</span>
-            <span>Diskominfo-SP Kabupaten Sinjai</span>
+            <span>{{ config('app.name', 'WebMon Sinjai') }} • v{{ config('app.version') }}</span>
+            <a
+                href="https://sinjaikab.go.id"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="transition hover:text-slate-700 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:hover:text-slate-200"
+            >
+                Diskominfo-SP Kabupaten Sinjai
+            </a>
         </div>
     </footer>
 
     <script>
-        document.getElementById('theme-toggle')?.addEventListener('click', () => {
-            const isDark = document.documentElement.classList.toggle('dark');
-            localStorage.setItem('webmon_theme', isDark ? 'dark' : 'light');
-        });
+        (() => {
+            const toggle = document.getElementById('theme-toggle');
+            if (! toggle) return;
+
+            toggle.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
+
+            toggle.addEventListener('click', () => {
+                const isDark = document.documentElement.classList.toggle('dark');
+                localStorage.setItem('webmon_theme', isDark ? 'dark' : 'light');
+                toggle.setAttribute('aria-pressed', String(isDark));
+            });
+        })();
     </script>
 </body>
 </html>

@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.2] - 2026-12-07
+
+### Diperbaiki
+- **Sticky Footer, Info Versi, dan Aksesibilitas Header (`public.blade.php`)**: Menjadikan footer menempel di bagian bawah layar saat konten pendek (`flex flex-col` dan `flex-1`), menampilkan versi aplikasi serta tautan resmi `sinjaikab.go.id` di footer, dan menyinkronkan atribut `aria-pressed` pada tombol toggle tema.
+
 ## [1.7.1] - 2026-12-07
 
 ### Diperbaiki
