@@ -2,6 +2,14 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.1] - 2026-12-07
+
+### Diperbaiki
+- **Responsivitas Mobile, Tablet, dan Layar Besar (`index.blade.php`, `show.blade.php`, `status-badge.blade.php`, `tailwind-id.blade.php`, `PublicStatusController`)**:
+  - Menyesuaikan tinggi chip filter aktif (`h-10 sm:h-8`), tombol banner global (`w-full sm:w-auto`), ukuran angka metrik (`text-xl sm:text-2xl`), `whitespace-nowrap` pada badge status, serta indikator halaman pagination mobile (`Halaman X dari Y`).
+  - Mengaktifkan grid kartu 2 kolom pada tablet (`md:grid-cols-2 lg:hidden`) agar `SSL` dan `Artikel 30 Hari` tetap terlihat tanpa scroll horizontal, serta menambahkan `sm:flex-wrap` pada pagination.
+  - Memperlebar koordinat grafik latensi SVG ke `viewBox="0 0 1200 180"` (`h-44`) dan menjadikan heartbeat bar fleksibel (`sm:flex-nowrap`, `sm:flex-1`) agar terbentang penuh sejajar kiri-kanan di layar besar.
+
 ## [1.7.0] - 2026-12-07
 
 ### Ditambahkan

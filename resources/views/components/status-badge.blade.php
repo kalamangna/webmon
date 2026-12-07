@@ -16,6 +16,6 @@
     $sizeClass = $size === 'md' ? 'px-3 py-1 text-sm' : 'px-2.5 py-1 text-xs';
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center rounded-full font-semibold {$sizeClass} {$badge['class']}"]) }}>
+<span {{ $attributes->merge(['class' => "inline-flex items-center whitespace-nowrap rounded-full font-semibold {$sizeClass} {$badge['class']}"]) }}>
     {{ $badge['label'] }}
 </span>

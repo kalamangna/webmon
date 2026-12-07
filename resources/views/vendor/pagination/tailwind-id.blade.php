@@ -1,6 +1,6 @@
 @if ($paginator->hasPages())
     <nav role="navigation" aria-label="Navigasi halaman" class="flex items-center justify-between gap-4">
-        <div class="flex flex-1 justify-between sm:hidden">
+        <div class="flex flex-1 items-center justify-between gap-2 sm:hidden">
             @if ($paginator->onFirstPage())
                 <span class="inline-flex h-10 items-center rounded-lg border border-slate-200 bg-slate-50 px-4 text-xs font-medium text-slate-400 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-600">
                     Sebelumnya
@@ -14,6 +14,10 @@
                     Sebelumnya
                 </a>
             @endif
+
+            <span class="text-xs font-medium text-slate-600 dark:text-slate-400">
+                Halaman {{ $paginator->currentPage() }} dari {{ $paginator->lastPage() }}
+            </span>
 
             @if ($paginator->hasMorePages())
                 <a
@@ -30,7 +34,7 @@
             @endif
         </div>
 
-        <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+        <div class="hidden sm:flex sm:flex-1 sm:flex-wrap sm:items-center sm:justify-between sm:gap-3">
             <p class="text-xs text-slate-500 dark:text-slate-400">
                 Menampilkan
                 <span class="font-medium text-slate-700 dark:text-slate-200">{{ $paginator->firstItem() }}</span>

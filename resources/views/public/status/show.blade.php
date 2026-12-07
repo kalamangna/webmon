@@ -62,21 +62,21 @@
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Ketersediaan 24 Jam</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <p class="mt-2 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
                 {{ $uptimePercentage24h !== null ? $uptimePercentage24h.'%' : '-' }}
             </p>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Latensi 24 Jam</p>
-            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">
+            <p class="mt-2 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
                 {{ $avgLatency24h !== null ? $avgLatency24h.' ms' : '-' }}
             </p>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
             <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Sisa Masa Aktif SSL</p>
-            <p class="mt-2 text-2xl font-bold {{ $website['ssl_days_left'] !== null && $website['ssl_days_left'] <= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white' }}">
+            <p class="mt-2 text-xl font-bold sm:text-2xl {{ $website['ssl_days_left'] !== null && $website['ssl_days_left'] <= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white' }}">
                 {{ $website['ssl_days_left'] !== null ? $website['ssl_days_left'].' hari' : '-' }}
             </p>
             @if (! empty($website['ssl_issuer']) || ! empty($website['ssl_expires_at']))
@@ -107,20 +107,20 @@
             </div>
 
             <svg
-                viewBox="0 0 600 160"
-                class="mt-4 h-40 w-full"
+                viewBox="0 0 1200 180"
+                class="mt-4 h-44 w-full"
                 role="img"
                 aria-label="Grafik tren latensi pemeriksaan terakhir"
             >
-                <line x1="16" y1="14" x2="584" y2="14" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
-                <line x1="16" y1="78" x2="584" y2="78" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
-                <line x1="16" y1="142" x2="584" y2="142" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
+                <line x1="16" y1="16" x2="1184" y2="16" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
+                <line x1="16" y1="90" x2="1184" y2="90" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
+                <line x1="16" y1="164" x2="1184" y2="164" stroke-width="1" class="stroke-slate-200 dark:stroke-slate-800" />
 
                 @if ($slowLineY !== null)
                     <line
                         x1="16"
                         y1="{{ $slowLineY }}"
-                        x2="584"
+                        x2="1184"
                         y2="{{ $slowLineY }}"
                         stroke-width="1.5"
                         stroke-dasharray="4 4"
@@ -143,15 +143,15 @@
                             ? 'fill-rose-500'
                             : ($point['is_slow'] ? 'fill-amber-500' : 'fill-blue-600 dark:fill-blue-400');
                     @endphp
-                    <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="3" class="{{ $dotClass }}">
+                    <circle cx="{{ $point['x'] }}" cy="{{ $point['y'] }}" r="4" class="{{ $dotClass }}">
                         <title>{{ $point['checked_at_label'] }} • {{ $point['ms'] }} ms</title>
                     </circle>
                 @endforeach
             </svg>
 
-            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span>{{ $latencyChartPoints[0]['checked_at_label'] }}</span>
-                <span>Skala 0 sampai {{ $latencyMaxScale }} ms</span>
+                <span class="order-last w-full text-center sm:order-none sm:w-auto">Skala 0 sampai {{ $latencyMaxScale }} ms</span>
                 <span>{{ $latencyChartPoints[count($latencyChartPoints) - 1]['checked_at_label'] }}</span>
             </div>
         </section>
@@ -173,7 +173,7 @@
         @if ($recentLogs->isEmpty())
             <p class="mt-4 text-sm text-slate-500 dark:text-slate-400">Belum ada riwayat pemeriksaan</p>
         @else
-            <div class="mt-4 flex flex-wrap gap-1" aria-label="Visualisasi status pemeriksaan terakhir">
+            <div class="mt-4 flex flex-wrap gap-1 sm:flex-nowrap" aria-label="Visualisasi status pemeriksaan terakhir">
                 @foreach ($recentLogs->reverse() as $log)
                     @php
                         $isSlowBar = $log->is_online && $log->response_time_ms !== null && $log->response_time_ms > $slowThresholdMs;
@@ -186,15 +186,15 @@
                     @endphp
                     <span
                         title="{{ $barTooltip }}"
-                        class="h-6 w-2 rounded-sm {{ $barColor }}"
+                        class="h-6 w-2 rounded-sm sm:h-7 sm:w-auto sm:flex-1 {{ $barColor }}"
                     ></span>
                 @endforeach
             </div>
 
-            <div class="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+            <div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
                 <span>{{ $recentLogs->count() }} pemeriksaan terakhir</span>
                 @if ($uptimePercentage24h !== null)
-                    <span>Ketersediaan 24 jam: {{ $uptimePercentage24h }}%</span>
+                    <span class="hidden sm:inline">Ketersediaan 24 jam: {{ $uptimePercentage24h }}%</span>
                 @endif
                 <span>Terbaru</span>
             </div>

@@ -179,9 +179,9 @@ class PublicStatusController extends Controller
 
         $chartCount = $chartLogs->count();
         $latencyChartPoints = $chartLogs->map(function ($log, int $index) use ($chartCount, $latencyMaxScale) {
-            $x = $chartCount > 1 ? round(16 + ($index / ($chartCount - 1)) * 568, 1) : 300.0;
+            $x = $chartCount > 1 ? round(16 + ($index / ($chartCount - 1)) * 1168, 1) : 600.0;
             $ms = round((float) $log->response_time_ms);
-            $y = round(142 - (min($ms, $latencyMaxScale) / $latencyMaxScale) * 128, 1);
+            $y = round(164 - (min($ms, $latencyMaxScale) / $latencyMaxScale) * 148, 1);
 
             return [
                 'x' => $x,
@@ -199,7 +199,7 @@ class PublicStatusController extends Controller
         ));
 
         $slowLineY = $latencyMaxScale >= self::SLOW_THRESHOLD_MS
-            ? round(142 - (self::SLOW_THRESHOLD_MS / $latencyMaxScale) * 128, 1)
+            ? round(164 - (self::SLOW_THRESHOLD_MS / $latencyMaxScale) * 148, 1)
             : null;
 
         return view('public.status.show', [

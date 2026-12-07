@@ -71,7 +71,7 @@
             @if ($issueCount > 0)
                 <a
                     href="{{ route('status.index', ['status' => $issueStatusTarget]) }}"
-                    class="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-white px-4 text-xs font-semibold text-slate-900 shadow-xs transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
+                    class="inline-flex h-10 w-full shrink-0 items-center justify-center rounded-lg bg-white px-4 text-xs font-semibold text-slate-900 shadow-xs transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:w-auto dark:bg-slate-900 dark:text-white dark:hover:bg-slate-800"
                 >
                     {{ $issueButtonLabel }}
                 </a>
@@ -325,7 +325,7 @@
                     <a
                         href="{{ $chip['url'] }}"
                         aria-label="Hapus {{ $chip['label'] }}"
-                        class="inline-flex h-8 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                        class="inline-flex h-10 items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:h-8 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
                     >
                         <span>{{ $chip['label'] }}</span>
                         <span aria-hidden="true" class="text-slate-400 dark:text-slate-400">&times;</span>
@@ -351,12 +351,12 @@
                 </div>
             </div>
         @else
-            <div class="divide-y divide-slate-200 md:hidden dark:divide-slate-800">
+            <div class="divide-y divide-slate-200 md:grid md:grid-cols-2 md:gap-px md:divide-y-0 md:bg-slate-200 lg:hidden dark:divide-slate-800 dark:md:bg-slate-800">
                 @foreach ($websites as $website)
                     @php
                         $categoryText = $categoryLabels[$website->category] ?? ucfirst($website->category);
                     @endphp
-                    <div class="p-4">
+                    <div class="bg-white p-4 dark:bg-slate-900">
                         <div class="flex items-start justify-between gap-3">
                             <div class="min-w-0">
                                 <div class="font-medium text-slate-900 dark:text-white">{{ $website->name }}</div>
@@ -422,7 +422,7 @@
                 @endforeach
             </div>
 
-            <div class="hidden overflow-x-auto md:block">
+            <div class="hidden overflow-x-auto lg:block">
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
                     <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         <tr>
@@ -430,8 +430,8 @@
                             <th scope="col" class="px-4 py-3">Kategori</th>
                             <th scope="col" class="px-4 py-3">Status</th>
                             <th scope="col" class="px-4 py-3">Latensi</th>
-                            <th scope="col" class="px-4 py-3 hidden lg:table-cell">Sertifikat SSL</th>
-                            <th scope="col" class="px-4 py-3 hidden lg:table-cell">Artikel 30 Hari</th>
+                            <th scope="col" class="px-4 py-3">Sertifikat SSL</th>
+                            <th scope="col" class="px-4 py-3">Artikel 30 Hari</th>
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -463,7 +463,7 @@
                                         <span class="text-slate-400">-</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">
+                                <td class="px-4 py-3 whitespace-nowrap">
                                     @if ($website->ssl_days_left !== null)
                                         <span class="text-sm {{ $website->ssl_days_left <= 14 ? 'font-semibold text-amber-600 dark:text-amber-400' : 'text-slate-700 dark:text-slate-300' }}">
                                             {{ $website->ssl_days_left }} hari
@@ -472,7 +472,7 @@
                                         <span class="text-slate-400">-</span>
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 whitespace-nowrap hidden lg:table-cell">
+                                <td class="px-4 py-3 whitespace-nowrap">
                                     @if ($website->posts_30d > 0 || $website->total_posts > 0 || $website->latest_post_at !== null)
                                         <div class="text-slate-800 dark:text-slate-200">{{ $website->posts_30d }} artikel</div>
                                         @if ($website->latest_post_at)
