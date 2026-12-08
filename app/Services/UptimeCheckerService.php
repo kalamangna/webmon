@@ -365,7 +365,7 @@ class UptimeCheckerService
             ->timeout(15)
             ->connectTimeout(10)
             ->withoutRedirecting()
-            ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+            ->withOptions(['force_ip_resolve' => 'v4'])
             ->withHeaders(['User-Agent' => self::USER_AGENT]);
     }
 }

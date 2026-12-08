@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.4] - 2026-12-08
+
+### Diperbaiki
+- **Opsi IPv4 Guzzle (`UptimeCheckerService`)**: Mengganti `curl.CURLOPT_IPRESOLVE` menjadi `force_ip_resolve => 'v4'` sesuai standar Guzzle agar tidak melempar pengecualian pada permintaan HTTP langsung.
+
 ## [1.7.3] - 2026-12-08
 
 ### Diperbaiki
