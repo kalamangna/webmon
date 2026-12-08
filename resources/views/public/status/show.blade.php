@@ -28,7 +28,7 @@
                 href="{{ route('status.index') }}"
                 class="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-                Kembali ke Daftar Status
+                Kembali ke Daftar
             </a>
             <h1 class="mt-4 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">{{ $website['name'] }}</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -54,28 +54,28 @@
 
     <section class="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Saat Ini</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status</p>
             <div class="mt-2">
                 <x-status-badge :status="$website['current_status']" size="md" />
             </div>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Ketersediaan 24 Jam</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Uptime 24 Jam</p>
             <p class="mt-2 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
                 {{ $uptimePercentage24h !== null ? $uptimePercentage24h.'%' : '-' }}
             </p>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Latensi 24 Jam</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Latensi 24 Jam</p>
             <p class="mt-2 text-xl font-bold text-slate-900 sm:text-2xl dark:text-white">
                 {{ $avgLatency24h !== null ? $avgLatency24h.' ms' : '-' }}
             </p>
         </div>
 
         <div class="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Sisa Masa Aktif SSL</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Masa Aktif SSL</p>
             <p class="mt-2 text-xl font-bold sm:text-2xl {{ $website['ssl_days_left'] !== null && $website['ssl_days_left'] <= 14 ? 'text-amber-600 dark:text-amber-400' : 'text-slate-900 dark:text-white' }}">
                 {{ $website['ssl_days_left'] !== null ? $website['ssl_days_left'].' hari' : '-' }}
             </p>
@@ -101,7 +101,7 @@
                 <h2 class="text-base font-semibold text-slate-900 dark:text-white">Tren Latensi</h2>
                 @if ($minLatency24h !== null && $avgLatency24h !== null && $maxLatency24h !== null)
                     <span class="text-xs text-slate-500 dark:text-slate-400">
-                        Minimum {{ $minLatency24h }} ms • Rata-rata {{ $avgLatency24h }} ms • Maksimum {{ $maxLatency24h }} ms
+                        Min {{ $minLatency24h }} ms • Rata {{ $avgLatency24h }} ms • Maks {{ $maxLatency24h }} ms
                     </span>
                 @endif
             </div>
@@ -159,12 +159,12 @@
 
     <section class="mt-6 rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Riwayat Pemeriksaan Terakhir</h2>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Riwayat Pemeriksaan</h2>
             @if ($hasArticleTelemetry)
                 <span class="text-xs text-slate-500 dark:text-slate-400">
-                    {{ $website['posts_30d'] }} artikel dalam 30 hari terakhir
+                    {{ $website['posts_30d'] }} artikel 30 hari
                     @if (! empty($website['latest_post_at']))
-                        • Terakhir {{ \Illuminate\Support\Carbon::parse($website['latest_post_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                        • {{ \Illuminate\Support\Carbon::parse($website['latest_post_at'])->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
                     @endif
                 </span>
             @endif

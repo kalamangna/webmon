@@ -7,6 +7,7 @@ use App\Models\UptimeLog;
 use App\Models\Website;
 use App\Notifications\CsirtIncidentNotification;
 use Carbon\Carbon;
+use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Pool;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Collection;
@@ -36,11 +37,7 @@ class UptimeCheckerService
 
             $responses = Http::pool(function (Pool $pool) use ($chunk) {
                 foreach ($chunk as $index => $website) {
-                    $pool->as((string) $index)
-                        ->timeout(15)
-                        ->connectTimeout(10)
-                        ->withoutRedirecting()
-                        ->withHeaders(['User-Agent' => self::USER_AGENT])
+                    $this->configureHttpClient($pool->as((string) $index))
                         ->get($website->url);
                 }
             });
@@ -76,10 +73,7 @@ class UptimeCheckerService
         $errorMessage = null;
 
         try {
-            $response = Http::timeout(15)
-                ->connectTimeout(10)
-                ->withoutRedirecting()
-                ->withHeaders(['User-Agent' => self::USER_AGENT])
+            $response = $this->configureHttpClient(Http::timeout(15))
                 ->get($website->url);
 
             $responseTimeMs = round((microtime(true) - $startTime) * 1000, 2);
@@ -325,8 +319,11 @@ class UptimeCheckerService
                 ],
             ]);
 
+            $resolvedIpv4 = gethostbyname($host);
+            $targetHost = filter_var($resolvedIpv4, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) ? $resolvedIpv4 : $host;
+
             $client = @stream_socket_client(
-                "ssl://{$host}:443",
+                "ssl://{$targetHost}:443",
                 $errno,
                 $errstr,
                 5,
@@ -357,5 +354,18 @@ class UptimeCheckerService
         }
 
         return $result;
+    }
+
+    /**
+     * Menyeragamkan opsi klien HTTP dan memaksa resolusi IPv4 agar host dual-stack seperti Blogger tidak timeout di IPv6.
+     */
+    protected function configureHttpClient(PendingRequest $request): PendingRequest
+    {
+        return $request
+            ->timeout(15)
+            ->connectTimeout(10)
+            ->withoutRedirecting()
+            ->withOptions(['curl' => [CURLOPT_IPRESOLVE => CURL_IPRESOLVE_V4]])
+            ->withHeaders(['User-Agent' => self::USER_AGENT]);
     }
 }

@@ -226,7 +226,7 @@ class PublicStatusPortalTest extends TestCase
             ->assertStatus(200)
             ->assertSee("Let's Encrypt")
             ->assertSee('Berakhir')
-            ->assertSee('Terakhir');
+            ->assertSee('artikel 30 hari');
     }
 
     public function test_public_status_renders_global_banner_active_filter_chips_and_latency_trend(): void
@@ -261,7 +261,7 @@ class PublicStatusPortalTest extends TestCase
 
         $this->get('/')
             ->assertStatus(200)
-            ->assertSee('Semua website aktif berjalan normal');
+            ->assertSee('Semua website normal');
 
         $this->get('/?platform=CMS%20Desa&sort=name_asc')
             ->assertStatus(200)

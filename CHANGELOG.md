@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.3] - 2026-12-08
+
+### Diperbaiki
+- **Peringkasan Copy Publik & Resolusi IPv4 Blogger (`index.blade.php`, `show.blade.php`, `UptimeCheckerService`)**: Meringkas label kartu ringkasan, header tabel, dan metrik detail agar lebih padat, serta memaksa resolusi IPv4 (`CURL_IPRESOLVE_V4` dan `gethostbyname`) pada pengecekan HTTP serta SSL agar domain dual-stack seperti Blogger tidak timeout di IPv6.
+
 ## [1.7.2] - 2026-12-07
 
 ### Diperbaiki

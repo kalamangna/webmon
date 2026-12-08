@@ -46,12 +46,12 @@
 
         if ($issueCount === 0) {
             $bannerClass = 'border-emerald-200 bg-emerald-50 text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-200';
-            $bannerTitle = 'Semua website aktif berjalan normal';
+            $bannerTitle = 'Semua website normal';
         } elseif ($summary['offline'] > 0) {
             $bannerClass = 'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-900 dark:bg-rose-950/60 dark:text-rose-200';
             $bannerTitle = $summary['degraded'] > 0
-                ? "{$summary['offline']} website mengalami gangguan dan {$summary['degraded']} website lambat"
-                : "{$summary['offline']} website mengalami gangguan";
+                ? "{$summary['offline']} website gangguan, {$summary['degraded']} lambat"
+                : "{$summary['offline']} website gangguan";
         } else {
             $bannerClass = 'border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200';
             $bannerTitle = "{$summary['degraded']} website lambat";
@@ -81,24 +81,19 @@
 
     <section aria-label="Ringkasan Status" class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Website Terpantau</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Total Website</p>
             <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['total'] }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">OPD, kecamatan, kelurahan, dan desa</p>
         </div>
 
         <a
             href="{{ route('status.index', ['status' => 'online']) }}"
             class="block rounded-xl border border-slate-200 bg-white p-3.5 transition hover:border-emerald-300 focus:outline-none focus:ring-2 focus:ring-blue-600 sm:p-4 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-emerald-800"
         >
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Status Online</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Online</p>
             <p class="mt-1.5 text-xl font-bold text-emerald-600 sm:mt-2 sm:text-2xl dark:text-emerald-400">{{ $summary['online'] + $summary['waf_protected'] }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                @if ($summary['waf_protected'] > 0)
-                    Termasuk {{ $summary['waf_protected'] }} dilindungi WAF
-                @else
-                    Dapat diakses normal
-                @endif
-            </p>
+            @if ($summary['waf_protected'] > 0)
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">{{ $summary['waf_protected'] }} dilindungi WAF</p>
+            @endif
         </a>
 
         @if ($issueCount > 0)
@@ -109,29 +104,22 @@
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Perhatian</p>
                 <p class="mt-1.5 text-xl font-bold text-rose-600 sm:mt-2 sm:text-2xl dark:text-rose-400">{{ $issueCount }}</p>
                 <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat, {{ $summary['unregistered'] }} belum aktif
+                    {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat
                 </p>
             </a>
         @else
             <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
                 <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Perlu Perhatian</p>
                 <p class="mt-1.5 text-xl font-bold text-rose-600 sm:mt-2 sm:text-2xl dark:text-rose-400">{{ $issueCount }}</p>
-                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                    {{ $summary['offline'] }} gangguan, {{ $summary['degraded'] }} lambat, {{ $summary['unregistered'] }} belum aktif
-                </p>
             </div>
         @endif
 
         <div class="rounded-xl border border-slate-200 bg-white p-3.5 sm:p-4 dark:border-slate-800 dark:bg-slate-900">
-            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Rata-rata Latensi</p>
+            <p class="text-xs font-medium text-slate-500 dark:text-slate-400">Latensi Server</p>
             <p class="mt-1.5 text-xl font-bold text-slate-900 sm:mt-2 sm:text-2xl dark:text-white">{{ $summary['avg_latency_ms'] }} ms</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                @if ($summary['last_checked_at'])
-                    Respons server aktif
-                @else
-                    Belum ada pemeriksaan
-                @endif
-            </p>
+            @if (! $summary['last_checked_at'])
+                <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Belum ada pemeriksaan</p>
+            @endif
         </div>
     </section>
 
@@ -170,7 +158,7 @@
                     name="search"
                     type="text"
                     value="{{ $filters['search'] }}"
-                    placeholder="tompobulu.desa.id, Inspektorat Daerah"
+                    placeholder="tompobulu.desa.id"
                     class="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-white dark:placeholder:text-slate-500"
                 >
             </div>
@@ -386,7 +374,7 @@
                                 </dd>
                             </div>
                             <div>
-                                <dt class="text-slate-500 dark:text-slate-400">Artikel 30 Hari</dt>
+                                <dt class="text-slate-500 dark:text-slate-400">Artikel</dt>
                                 <dd class="mt-0.5 font-medium text-slate-800 dark:text-slate-200">
                                     @if ($website->posts_30d > 0 || $website->total_posts > 0 || $website->latest_post_at !== null)
                                         {{ $website->posts_30d }} artikel
@@ -396,7 +384,7 @@
                                 </dd>
                                 @if ($website->latest_post_at)
                                     <dd class="text-slate-500 dark:text-slate-400">
-                                        Terakhir {{ $website->latest_post_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                        {{ $website->latest_post_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
                                     </dd>
                                 @endif
                             </div>
@@ -426,12 +414,12 @@
                 <table class="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
                     <thead class="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-600 dark:bg-slate-800 dark:text-slate-300">
                         <tr>
-                            <th scope="col" class="px-4 py-3">Instansi dan Domain</th>
+                            <th scope="col" class="px-4 py-3">Website</th>
                             <th scope="col" class="px-4 py-3">Kategori</th>
                             <th scope="col" class="px-4 py-3">Status</th>
                             <th scope="col" class="px-4 py-3">Latensi</th>
-                            <th scope="col" class="px-4 py-3">Sertifikat SSL</th>
-                            <th scope="col" class="px-4 py-3">Artikel 30 Hari</th>
+                            <th scope="col" class="px-4 py-3">SSL</th>
+                            <th scope="col" class="px-4 py-3">Artikel</th>
                             <th scope="col" class="px-4 py-3 text-right">Aksi</th>
                         </tr>
                     </thead>
@@ -477,7 +465,7 @@
                                         <div class="text-slate-800 dark:text-slate-200">{{ $website->posts_30d }} artikel</div>
                                         @if ($website->latest_post_at)
                                             <div class="text-xs text-slate-500 dark:text-slate-400">
-                                                Terakhir {{ $website->latest_post_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
+                                                {{ $website->latest_post_at->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y') }}
                                             </div>
                                         @endif
                                     @else
