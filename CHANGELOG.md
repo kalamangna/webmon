@@ -2,19 +2,6 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
-## [1.7.7] - 2026-12-17
-
-### Ditambahkan
-- **Sistem Desain & Komponen Blade Reusable (`app.css`, `card.blade.php`, `stat-card.blade.php`, `button.blade.php`)**: Menetapkan token tiga lapis (*primitive*, *semantic*, *component*) untuk tema terang/gelap serta mengekstrak kartu, metrik, dan tombol ke komponen tampilan mandiri.
-- **Aksesibilitas Keyboard & Preferensi Gerak (`public.blade.php`, `app.css`)**: Menambahkan tautan *skip-to-content* (`Lewati ke konten utama`) dan dukungan `@media (prefers-reduced-motion: reduce)`.
-
-### Diubah
-- **Perapian Visual & Tipografi Portal Publik (`public.blade.php`, `index.blade.php`, `show.blade.php`, `status-badge.blade.php`, `tailwind-id.blade.php`)**: Mengalihkan permukaan ke palet netral grafit, menyeragamkan jarak pada grid 4px, menerapkan `tabular-nums` dan perataan kanan kolom numerik, mengganti header tabel ke *sentence case*, menambahkan indikator titik status pada lencana, serta menjadikan nama aplikasi statis `WebMon Sinjai`.
-- **Metadata & Social Card (`public.blade.php`, `index.blade.php`, `public/meta.png`)**: Memperbarui `meta.png` ke ukuran standar `1200×630` px, menyesuaikan `theme-color` untuk mode terang/gelap, dan menambahkan `JSON_HEX_TAG` pada JSON-LD.
-
-### Dihapus
-- **Berkas Bawaan Tidak Terpakai (`welcome.blade.php`)**: Menghapus template bawaan Laravel yang tidak lagi digunakan oleh rute mana pun.
-
 ## [1.7.6] - 2026-12-16
 
 ### Diubah
