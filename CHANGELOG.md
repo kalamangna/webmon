@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.5] - 2026-12-16
+
+### Diubah
+- **Standarisasi Dokumentasi (`README.md`)**: Menyelaraskan struktur bagian prasyarat sistem, langkah instalasi menggunakan `composer setup`, blok perintah operasional, serta tabel konfigurasi variabel lingkungan penting.
+
 ## [1.7.4] - 2026-12-08
 
 ### Diperbaiki
