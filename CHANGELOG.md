@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.7.6] - 2026-12-16
+
+### Diubah
+- **Penyesuaian Struktur Dokumentasi (`README.md`)**: Menambahkan bagian `Fitur Utama` dalam format daftar poin ringkas serta menghapus bagian `Konfigurasi Lingkungan Penting`.
+
 ## [1.7.5] - 2026-12-16
 
 ### Diubah

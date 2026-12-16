@@ -2,6 +2,13 @@
 
 Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan telemetri website resmi OPD, Kecamatan, Kelurahan, dan Desa Pemerintah Kabupaten Sinjai berbasis Laravel 12.
 
+## Fitur Utama
+
+- Pemeriksaan status HTTP secara paralel, pengukuran latensi, dan masa berlaku sertifikat SSL
+- Sinkronisasi telemetri versi CMS, status pencadangan, dan aktivitas publikasi dari situs terhubung
+- Deteksi insiden gangguan dengan pengiriman notifikasi otomatis ke grup Telegram
+- Portal status publik serta pemangkasan log uptime dan telemetri berusia lebih dari 30 hari
+
 ## Prasyarat Sistem
 
 - PHP 8.3 atau lebih baru dengan ekstensi `mbstring`, `openssl`, `pdo_mysql` atau `pdo_sqlite`, dan `curl`
@@ -40,13 +47,3 @@ php artisan pantau:prune-logs
 # Jalankan penjadwal tugas otomatis
 php artisan schedule:run
 ```
-
-## Konfigurasi Lingkungan Penting
-
-| Variabel | Fungsi | Nilai Default |
-| :--- | :--- | :--- |
-| `SINJAI_EMAILS_API_URL` | Alamat endpoint API sinkronisasi email | `—` |
-| `SINJAI_EMAILS_API_TOKEN` | Token autentikasi API sinkronisasi email | `—` |
-| `TELEGRAM_BOT_TOKEN` | Token bot Telegram untuk notifikasi gangguan | `—` |
-| `TELEGRAM_CHAT_ID` | ID grup tujuan notifikasi Telegram | `—` |
-| `DEFAULT_MONITORING_API_KEY` | Token awal endpoint telemetri saat seeding | `—` |
