@@ -2,6 +2,12 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.0] - 2026-12-19
+
+### Ditambahkan
+- **Pemantauan Masa Berlaku Hosting Hostinger (`HostingerExpiryService`, `pantau:check-hostinger`, `routes/console.php`)**: Menambahkan integrasi API Billing & Hosting Hostinger yang mendukung banyak token terpisah koma dengan deduplikasi per `subscription_id`, evaluasi status non-`active` serta ambang kedaluwarsa (`H-90`, `H-30`, `H-14`, `H-7`, `H-3`, `H-1`, dan `expired`), pencegahan duplikasi notifikasi berbasis cache, pengiriman peringatan ke Telegram lewat `CsirtIncidentNotification`, jadwal harian pukul 08:00 WITA, serta opsi `--all` dan `--notify-test`.
+- **Konfigurasi & Pengujian (`config/services.php`, `.env.example`, `HostingerExpiryTest`)**: Menambahkan konfigurasi `services.hostinger` dan pengujian otomatis untuk deduplikasi multi-token, peringatan kedaluwarsa, penekanan duplikat, dan ringkasan berbahasa Indonesia.
+
 ## [1.7.6] - 2026-12-16
 
 ### Diubah

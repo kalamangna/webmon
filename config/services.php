@@ -45,4 +45,16 @@ return [
         'token' => env('SINJAI_EMAILS_API_TOKEN', ''),
     ],
 
+    'hostinger' => [
+        'tokens' => array_values(array_unique(array_filter(array_map(
+            'trim',
+            explode(',', (string) env('HOSTINGER_API_TOKENS', env('HOSTINGER_API_TOKEN', '')))
+        )))),
+        'warning_days' => array_values(array_filter(
+            array_map('intval', explode(',', (string) env('HOSTINGER_EXPIRY_WARNING_DAYS', '90,30,14,7,3,1'))),
+            fn (int $day): bool => $day > 0
+        )),
+        'timeout' => (int) env('HOSTINGER_TIMEOUT', 15),
+    ],
+
 ];

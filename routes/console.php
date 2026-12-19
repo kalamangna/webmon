@@ -3,10 +3,12 @@
 use App\Models\TelemetrySnapshot;
 use App\Models\UptimeLog;
 use App\Models\Website;
+use App\Services\HostingerExpiryService;
 use App\Services\SinjaiEmailsSyncService;
 use App\Services\TelemetrySyncService;
 use App\Services\UptimeCheckerService;
 use Illuminate\Foundation\Inspiring;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
 
@@ -68,8 +70,62 @@ Artisan::command('pantau:sync-domains', function (SinjaiEmailsSyncService $synce
     $this->info("Sinkronisasi domain selesai: {$result['created']} baru, {$result['updated']} diperbarui, {$result['skipped']} dilewati.");
 })->purpose('Sinkronisasi daftar website OPD, Kecamatan, Kelurahan, dan Desa dari API Sinjai Emails');
 
+Artisan::command('pantau:check-hostinger {--all : Tampilkan tabel seluruh langganan hosting} {--notify-test : Kirim ringkasan status hosting ke Telegram}', function () {
+    $service = HostingerExpiryService::fromConfig();
+
+    if (! $service->isConfigured()) {
+        $this->info('HOSTINGER_API_TOKENS belum dikonfigurasi; pengecekan dilewati.');
+
+        return 0;
+    }
+
+    try {
+        $subscriptions = $service->fetchAllSubscriptions();
+    } catch (Throwable $e) {
+        $this->error($e->getMessage());
+
+        return 1;
+    }
+
+    if ($this->option('all') || $this->option('notify-test')) {
+        $rows = array_map(function (array $sub): array {
+            $expiresLabel = $sub['expires_at'] instanceof Carbon
+                ? $sub['expires_at']->locale('id')->translatedFormat('d F Y')
+                : '-';
+
+            return [
+                $sub['domain'],
+                $sub['name'],
+                $sub['order_status'] ?? $sub['status'],
+                $expiresLabel,
+                $sub['days_remaining'] !== null ? $sub['days_remaining'].' hari' : '-',
+                $sub['is_auto_renewed'] ? 'Ya' : 'Tidak',
+            ];
+        }, $subscriptions);
+
+        $this->table(['Domain', 'Paket', 'Status', 'Berakhir', 'Sisa', 'Auto-Renew'], $rows);
+    }
+
+    if ($this->option('notify-test')) {
+        $service->dispatchSummary($subscriptions);
+        $this->info('Ringkasan status hosting dikirim ke Telegram.');
+
+        return 0;
+    }
+
+    $warningDays = (array) config('services.hostinger.warning_days', [90, 30, 14, 7, 3, 1]);
+    $sentCount = $service->dispatchAlerts($subscriptions, $warningDays);
+
+    $this->info($sentCount > 0
+        ? "{$sentCount} peringatan hosting dikirim ke Telegram."
+        : 'Tidak ada peringatan hosting baru untuk dikirim.');
+
+    return 0;
+})->purpose('Cek masa berlaku hosting Hostinger dan kirim peringatan kedaluwarsa ke Telegram');
+
 // Penjadwalan berkala
 Schedule::command('pantau:check-uptime')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('pantau:sync-telemetry')->everyTwoHours()->withoutOverlapping();
 Schedule::command('pantau:sync-domains')->dailyAt('04:00')->withoutOverlapping();
+Schedule::command('pantau:check-hostinger')->dailyAt('08:00')->withoutOverlapping();
 Schedule::command('pantau:prune-logs')->dailyAt('03:00');

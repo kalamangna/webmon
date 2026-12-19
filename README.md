@@ -41,6 +41,9 @@ php artisan pantau:check-uptime
 # Sinkronkan data telemetri dari endpoint CMS
 php artisan pantau:sync-telemetry
 
+# Periksa masa berlaku hosting Hostinger dan kirim peringatan ke Telegram
+php artisan pantau:check-hostinger --all
+
 # Hapus log uptime dan telemetri lebih dari 30 hari
 php artisan pantau:prune-logs
 
