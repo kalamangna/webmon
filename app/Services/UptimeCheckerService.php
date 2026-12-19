@@ -197,8 +197,8 @@ class UptimeCheckerService
         ]);
 
         if ($currentStatus === 'offline' && $previousStatus !== 'offline') {
-            $httpLabel = $httpCode !== null ? (string) $httpCode : 'Timeout';
-            $shortError = mb_strimwidth((string) ($errorMessage ?: 'Tidak ada respons'), 0, 80, '...');
+            $httpLabel = $httpCode !== null ? (string) $httpCode : 'timeout';
+            $shortError = mb_strimwidth((string) ($errorMessage ?: 'tidak ada respons'), 0, 80, '...');
             $msg = "{$website->domain} • HTTP {$httpLabel} • {$shortError}";
 
             IncidentAlert::create([

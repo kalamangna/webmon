@@ -84,6 +84,10 @@ Artisan::command('pantau:check-hostinger {--all : Tampilkan tabel seluruh langga
     } catch (Throwable $e) {
         $this->error($e->getMessage());
 
+        if (! $this->option('notify-test')) {
+            $service->notifyApiFailure($e);
+        }
+
         return 1;
     }
 
@@ -107,7 +111,12 @@ Artisan::command('pantau:check-hostinger {--all : Tampilkan tabel seluruh langga
     }
 
     if ($this->option('notify-test')) {
-        $service->dispatchSummary($subscriptions);
+        if (! $service->dispatchSummary($subscriptions)) {
+            $this->warn('Ringkasan status hosting gagal dikirim ke Telegram. Periksa konfigurasi token/chat ID atau log.');
+
+            return 1;
+        }
+
         $this->info('Ringkasan status hosting dikirim ke Telegram.');
 
         return 0;
@@ -127,5 +136,8 @@ Artisan::command('pantau:check-hostinger {--all : Tampilkan tabel seluruh langga
 Schedule::command('pantau:check-uptime')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('pantau:sync-telemetry')->everyTwoHours()->withoutOverlapping();
 Schedule::command('pantau:sync-domains')->dailyAt('04:00')->withoutOverlapping();
-Schedule::command('pantau:check-hostinger')->dailyAt('08:00')->withoutOverlapping();
+Schedule::command('pantau:check-hostinger')
+    ->dailyAt('08:00')
+    ->timezone('Asia/Makassar')
+    ->withoutOverlapping();
 Schedule::command('pantau:prune-logs')->dailyAt('03:00');

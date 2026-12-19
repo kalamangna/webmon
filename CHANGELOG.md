@@ -2,6 +2,18 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.1] - 2026-12-19
+
+### Ditambahkan
+- **Peringatan Token API & Gangguan Hostinger (`HostingerExpiryService`, `routes/console.php`, `HostingerExpiryTest`)**: Menambahkan pengiriman notifikasi Telegram maksimal 1x per hari (berbasis cache) saat pengambilan data API Hostinger gagal, dengan pesan kritis `Token API Hostinger Kedaluwarsa` untuk HTTP `401`/`403` dan peringatan `Gagal Cek Hosting Hostinger` untuk error koneksi atau server lainnya agar kegagalan pada cron tidak senyap.
+- **Dokumentasi Variabel Telegram (`.env.example`)**: Menambahkan `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID` sebagai rujukan konfigurasi lingkungan.
+
+### Diubah
+- **Penyeragaman Format & Case Notifikasi Telegram (`HostingerExpiryService`, `UptimeCheckerService`, `HostingerExpiryTest`)**: Menyelaraskan judul notifikasi hosting ke pola Title Case (`Hosting: {n} Perlu Perhatian`, `Ringkasan Hosting: {n} Domain`, `Hosting {Status}: {domain}` dengan `ucwords`), menggunakan pemisah `•` dan satu baris per domain, menerjemahkan status ke bahasa Indonesia, memformat angka ribuan, menyamakan format tanggal ke `d M Y`, serta menurunkan huruf label fallback `timeout` dan `tidak ada respons`.
+
+### Diperbaiki
+- **Zona Waktu Jadwal & Pelaporan Error Hosting (`routes/console.php`, `HostingerExpiryService`)**: Menambahkan `->timezone('Asia/Makassar')` pada jadwal `pantau:check-hostinger` agar berjalan tepat pukul 08:00 WITA (sebelumnya 08:00 UTC / 16:00 WITA), membungkus pengiriman Telegram dengan `try/catch` serta pencatatan `Log::warning`, mencegah cache deduplikasi ditulis bila pengiriman gagal, dan mengembalikan exit code `1` pada `--notify-test` saat notifikasi gagal terkirim.
+
 ## [1.8.0] - 2026-12-19
 
 ### Ditambahkan

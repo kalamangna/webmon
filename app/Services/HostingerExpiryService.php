@@ -6,8 +6,10 @@ use App\Notifications\CsirtIncidentNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
 use RuntimeException;
+use Throwable;
 
 class HostingerExpiryService
 {
@@ -131,7 +133,7 @@ class HostingerExpiryService
      *
      * @param  array<int, array<string, mixed>>  $subscriptions
      * @param  array<int, int>  $warningDays
-     * @return array<int, array{subscription: array<string, mixed>, bucket: string, severity: string, reason: string}>
+     * @return array<int, array{subscription: array<string, mixed>, bucket: string, severity: string, reason: string, title_prefix: string}>
      */
     public function evaluateAlerts(array $subscriptions, array $warningDays): array
     {
@@ -143,11 +145,13 @@ class HostingerExpiryService
         foreach ($subscriptions as $subscription) {
             $orderStatus = $subscription['order_status'] ?? null;
             if ($orderStatus !== null && $orderStatus !== 'active') {
+                $statusLabel = $this->formatStatus($orderStatus);
                 $alerts[] = [
                     'subscription' => $subscription,
                     'bucket' => "status_{$orderStatus}",
                     'severity' => 'critical',
-                    'reason' => "Status hosting: {$orderStatus}",
+                    'reason' => $statusLabel,
+                    'title_prefix' => 'Hosting '.ucwords($statusLabel),
                 ];
             }
 
@@ -162,8 +166,9 @@ class HostingerExpiryService
                     'bucket' => 'expired',
                     'severity' => 'critical',
                     'reason' => $daysRemaining === 0
-                        ? 'Berakhir hari ini'
-                        : 'Sudah kedaluwarsa '.abs($daysRemaining).' hari lalu',
+                        ? 'berakhir hari ini'
+                        : 'kedaluwarsa '.$this->formatNumber(abs($daysRemaining)).' hari lalu',
+                    'title_prefix' => 'Hosting Kedaluwarsa',
                 ];
 
                 continue;
@@ -183,7 +188,8 @@ class HostingerExpiryService
                     'subscription' => $subscription,
                     'bucket' => "h{$matchedThreshold}",
                     'severity' => $matchedThreshold <= 7 ? 'critical' : 'warning',
-                    'reason' => "Akan berakhir dalam {$daysRemaining} hari",
+                    'reason' => 'sisa '.$this->formatNumber($daysRemaining).' hari',
+                    'title_prefix' => 'Hosting Hampir Habis',
                 ];
             }
         }
@@ -231,6 +237,7 @@ class HostingerExpiryService
         }
 
         $hasCritical = false;
+        $totalPending = count($pending);
         $lines = [];
 
         foreach ($pending as $item) {
@@ -241,64 +248,167 @@ class HostingerExpiryService
                 $hasCritical = true;
             }
 
-            $expiresLabel = $sub['expires_at'] instanceof Carbon
-                ? $sub['expires_at']->locale('id')->translatedFormat('d F Y')
-                : '-';
-            $autoRenewLabel = $sub['is_auto_renewed'] ? 'Aktif' : 'Nonaktif';
+            $metaParts = [$sub['domain'], $alert['reason']];
 
-            $lines[] = "- {$sub['domain']}\n"
-                ."  {$alert['reason']}\n"
-                ."  Berakhir: {$expiresLabel} (Auto-renew: {$autoRenewLabel})";
+            if ($sub['expires_at'] instanceof Carbon) {
+                $metaParts[] = 'berakhir '.$sub['expires_at']->locale('id')->translatedFormat('d M Y');
+            }
+
+            if ($sub['is_auto_renewed']) {
+                $metaParts[] = 'auto-renew';
+            }
+
+            $lines[] = implode(' • ', $metaParts);
         }
 
-        $this->notifyTelegram(
-            title: 'PERINGATAN MASA AKTIF HOSTING',
-            message: implode("\n\n", $lines),
+        if ($totalPending === 1) {
+            $singleAlert = $pending[0]['alert'];
+            $title = "{$singleAlert['title_prefix']}: {$singleAlert['subscription']['domain']}";
+        } else {
+            $title = "Hosting: {$totalPending} Perlu Perhatian";
+        }
+
+        $sent = $this->notifyTelegram(
+            title: $title,
+            message: implode("\n", $lines),
             severity: $hasCritical ? 'critical' : 'warning'
         );
+
+        if (! $sent) {
+            return 0;
+        }
 
         foreach ($pending as $item) {
             Cache::put($item['cache_key'], true, $item['ttl']);
         }
 
-        return count($pending);
+        return $totalPending;
     }
 
     /**
      * @param  array<int, array<string, mixed>>  $subscriptions
      */
-    public function dispatchSummary(array $subscriptions): void
+    public function dispatchSummary(array $subscriptions): bool
     {
+        if ($subscriptions === []) {
+            return $this->notifyTelegram(
+                title: 'Ringkasan Hosting',
+                message: 'Tidak ada langganan hosting ditemukan',
+                severity: 'info'
+            );
+        }
+
         $lines = [];
         foreach ($subscriptions as $sub) {
             $expiresLabel = $sub['expires_at'] instanceof Carbon
-                ? $sub['expires_at']->locale('id')->translatedFormat('d F Y')
+                ? $sub['expires_at']->locale('id')->translatedFormat('d M Y')
                 : '-';
-            $daysLabel = $sub['days_remaining'] !== null ? "{$sub['days_remaining']} hari" : '-';
-            $status = $sub['order_status'] ?? $sub['status'];
-            $lines[] = "- {$sub['domain']}: {$expiresLabel} ({$daysLabel}, {$status})";
+            $daysLabel = $sub['days_remaining'] !== null
+                ? $this->formatNumber((int) $sub['days_remaining']).' hari'
+                : '-';
+            $statusLabel = $this->formatStatus($sub['order_status'] ?? $sub['status']);
+
+            $lines[] = "{$sub['domain']} • {$expiresLabel} • {$daysLabel} • {$statusLabel}";
         }
 
-        $message = $lines === []
-            ? 'Tidak ada langganan hosting ditemukan.'
-            : implode("\n", $lines);
+        $total = count($subscriptions);
 
-        $this->notifyTelegram(
-            title: 'RINGKASAN MASA AKTIF HOSTING',
-            message: $message,
+        return $this->notifyTelegram(
+            title: "Ringkasan Hosting: {$total} Domain",
+            message: implode("\n", $lines),
             severity: 'info'
         );
     }
 
-    private function notifyTelegram(string $title, string $message, string $severity): void
+    /**
+     * Mengirim peringatan Telegram maksimal 1x per hari saat API Hostinger gagal atau token kedaluwarsa.
+     */
+    public function notifyApiFailure(Throwable $exception): bool
+    {
+        $rawMessage = $exception->getMessage();
+        $httpStatus = null;
+        if (preg_match('/HTTP\s+(\d{3})/', $rawMessage, $matches) === 1) {
+            $httpStatus = (int) $matches[1];
+        }
+
+        $isAuthError = in_array($httpStatus, [401, 403], true);
+        $errorType = $isAuthError ? 'auth' : 'api';
+        $todayKey = now('Asia/Makassar')->toDateString();
+        $cacheKey = "hostinger_alert:api_error:{$errorType}:{$todayKey}";
+
+        if (Cache::has($cacheKey)) {
+            return false;
+        }
+
+        if ($isAuthError) {
+            $title = 'Token API Hostinger Kedaluwarsa';
+            $message = "hostinger • HTTP {$httpStatus} • perbarui HOSTINGER_API_TOKENS dan jalankan config:cache";
+            $severity = 'critical';
+        } else {
+            $shortError = mb_strimwidth($rawMessage, 0, 120, '...');
+            $title = 'Gagal Cek Hosting Hostinger';
+            $message = "hostinger • {$shortError}";
+            $severity = 'warning';
+        }
+
+        $sent = $this->notifyTelegram(
+            title: $title,
+            message: $message,
+            severity: $severity
+        );
+
+        if (! $sent) {
+            return false;
+        }
+
+        Cache::put($cacheKey, true, now()->addDay());
+
+        return true;
+    }
+
+    private function formatStatus(?string $status): string
+    {
+        if ($status === null || $status === '') {
+            return 'tidak diketahui';
+        }
+
+        return match (strtolower($status)) {
+            'active' => 'aktif',
+            'suspended' => 'ditangguhkan',
+            'pending' => 'menunggu',
+            'cancelled', 'canceled' => 'dibatalkan',
+            'expired' => 'kedaluwarsa',
+            'non_renewing' => 'tidak diperpanjang',
+            default => strtolower(str_replace('_', ' ', $status)),
+        };
+    }
+
+    private function formatNumber(int $value): string
+    {
+        return number_format($value, 0, ',', '.');
+    }
+
+    private function notifyTelegram(string $title, string $message, string $severity): bool
     {
         $chatId = (string) config('services.telegram-bot-api.chat_id', '');
         if ($chatId === '' || empty(config('services.telegram-bot-api.token'))) {
-            return;
+            Log::warning('Notifikasi Telegram hosting dilewati karena token atau chat ID belum dikonfigurasi.');
+
+            return false;
         }
 
-        Notification::route('telegram', $chatId)
-            ->notify(new CsirtIncidentNotification($title, $message, $severity));
+        try {
+            Notification::route('telegram', $chatId)
+                ->notify(new CsirtIncidentNotification($title, $message, $severity));
+
+            return true;
+        } catch (Throwable $e) {
+            Log::warning('Gagal mengirim notifikasi Telegram hosting.', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
     }
 
     /**
