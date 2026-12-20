@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.3] - 2026-12-20
+
+### Diubah
+- **Transisi Perpindahan Tema (`app.css`, `public.blade.php`)**: Memperhalus perpindahan light/dark mode menggunakan View Transitions API (`240ms cubic-bezier(0.22, 1, 0.36, 1)`), fallback sementara kelas `html.theme-transitioning` untuk browser lama, animasi rotasi/skala ikon matahari dan bulan, sinkronisasi `color-scheme` serta `<meta name="theme-color">`, dan dukungan `prefers-reduced-motion: reduce`.
+
 ## [1.8.2] - 2026-12-20
 
 ### Ditambahkan

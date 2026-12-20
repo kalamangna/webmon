@@ -13,7 +13,7 @@
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="robots" content="{{ $metaRobots }}">
     <meta name="author" content="Diskominfo-SP Kabupaten Sinjai">
-    <meta name="theme-color" content="#2563eb">
+    <meta id="theme-color-meta" name="theme-color" content="#f8fafc">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
@@ -38,9 +38,11 @@
         (() => {
             const saved = localStorage.getItem('webmon_theme');
             const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (saved === 'dark' || (!saved && prefersDark)) {
+            const isDark = saved === 'dark' || (!saved && prefersDark);
+            if (isDark) {
                 document.documentElement.classList.add('dark');
             }
+            document.getElementById('theme-color-meta')?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
         })();
     </script>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -68,13 +70,29 @@
                 id="theme-toggle"
                 type="button"
                 aria-label="Ubah tema tampilan"
-                class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-100 active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
-                <svg id="theme-icon-sun" class="hidden h-5 w-5 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <svg
+                    id="theme-icon-sun"
+                    class="pointer-events-none absolute h-5 w-5 scale-50 -rotate-90 opacity-0 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:scale-100 dark:rotate-0 dark:opacity-100"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    aria-hidden="true"
+                >
                     <circle cx="12" cy="12" r="4" />
                     <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41" />
                 </svg>
-                <svg id="theme-icon-moon" class="block h-5 w-5 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                <svg
+                    id="theme-icon-moon"
+                    class="pointer-events-none absolute h-5 w-5 scale-100 rotate-0 opacity-100 transition-[transform,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] dark:scale-50 dark:rotate-90 dark:opacity-0"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.75"
+                    aria-hidden="true"
+                >
                     <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" />
                 </svg>
             </button>
@@ -104,12 +122,39 @@
             const toggle = document.getElementById('theme-toggle');
             if (! toggle) return;
 
-            toggle.setAttribute('aria-pressed', String(document.documentElement.classList.contains('dark')));
+            const root = document.documentElement;
+            const themeColorMeta = document.getElementById('theme-color-meta');
+            const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+            let fallbackTimer;
 
-            toggle.addEventListener('click', () => {
-                const isDark = document.documentElement.classList.toggle('dark');
+            const applyTheme = (isDark) => {
+                root.classList.toggle('dark', isDark);
                 localStorage.setItem('webmon_theme', isDark ? 'dark' : 'light');
                 toggle.setAttribute('aria-pressed', String(isDark));
+                themeColorMeta?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+            };
+
+            toggle.setAttribute('aria-pressed', String(root.classList.contains('dark')));
+
+            toggle.addEventListener('click', () => {
+                const nextIsDark = ! root.classList.contains('dark');
+
+                if (reducedMotion.matches) {
+                    applyTheme(nextIsDark);
+                    return;
+                }
+
+                if (typeof document.startViewTransition === 'function') {
+                    document.startViewTransition(() => applyTheme(nextIsDark));
+                    return;
+                }
+
+                root.classList.add('theme-transitioning');
+                clearTimeout(fallbackTimer);
+                applyTheme(nextIsDark);
+                fallbackTimer = setTimeout(() => {
+                    root.classList.remove('theme-transitioning');
+                }, 260);
             });
         })();
     </script>
