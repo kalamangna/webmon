@@ -518,37 +518,7 @@ class TelemetrySyncService
 
             // Deteksi Peringatan: Backup overdue
             if ($backupStatus === 'overdue') {
-                $lastBackupWita = $latestBackupAt
-                    ? $latestBackupAt->copy()->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA'
-                    : '-';
-                $backupMsg = "{$website->domain} • > 28 jam, terakhir {$lastBackupWita}";
-
-                $backupAlert = IncidentAlert::firstOrCreate(
-                    [
-                        'website_id' => $website->id,
-                        'alert_type' => 'backup_failed',
-                        'is_resolved' => false,
-                    ],
-                    [
-                        'severity' => 'warning',
-                        'message' => $backupMsg,
-                        'notified_at' => now(),
-                    ]
-                );
-
-                if ($backupAlert->wasRecentlyCreated) {
-                    try {
-                        Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
-                            ->notify(new CsirtIncidentNotification(
-                                title: "Backup Terlambat: {$website->name}",
-                                message: $backupMsg,
-                                severity: 'warning',
-                                url: $website->url
-                            ));
-                    } catch (Throwable) {
-                        // Abaikan error koneksi telegram
-                    }
-                }
+                $this->recordOverdueBackupAlert($website, $latestBackupAt);
             } elseif ($backupStatus === 'success') {
                 IncidentAlert::where('website_id', $website->id)
                     ->where('alert_type', 'backup_failed')
@@ -572,6 +542,69 @@ class TelemetrySyncService
                 'website' => $website->name,
                 'error' => $e->getMessage(),
             ];
+        }
+    }
+
+    /**
+     * Memeriksa umur backup terakhir pada situs yang sedang offline (dead man's switch).
+     */
+    public function checkStaleBackupForOfflineWebsite(Website $website): bool
+    {
+        if (! $website->latest_backup_at) {
+            return false;
+        }
+
+        if ($website->latest_backup_at->diffInHours(now()) <= 28) {
+            return false;
+        }
+
+        if ($website->backup_status !== 'overdue') {
+            $website->update(['backup_status' => 'overdue']);
+        }
+
+        $this->recordOverdueBackupAlert($website, $website->latest_backup_at, isOffline: true);
+
+        return true;
+    }
+
+    protected function recordOverdueBackupAlert(Website $website, ?Carbon $latestBackupAt, bool $isOffline = false): void
+    {
+        $lastBackupWita = $latestBackupAt
+            ? $latestBackupAt->copy()->setTimezone('Asia/Makassar')->locale('id')->translatedFormat('d M Y, H:i').' WITA'
+            : '-';
+        $backupMsg = "{$website->domain} • > 28 jam, terakhir {$lastBackupWita}";
+
+        if ($isOffline) {
+            $backupMsg .= ' • situs offline';
+        }
+
+        $backupAlert = IncidentAlert::firstOrCreate(
+            [
+                'website_id' => $website->id,
+                'alert_type' => 'backup_failed',
+                'is_resolved' => false,
+            ],
+            [
+                'severity' => 'warning',
+                'message' => $backupMsg,
+                'notified_at' => now(),
+            ]
+        );
+
+        if (! $backupAlert->wasRecentlyCreated) {
+            return;
+        }
+
+        try {
+            Notification::route('telegram', config('services.telegram-bot-api.chat_id'))
+                ->notify(new CsirtIncidentNotification(
+                    title: "Backup Terlambat: {$website->name}",
+                    message: $backupMsg,
+                    severity: 'warning',
+                    url: $website->url
+                ));
+        } catch (Throwable) {
+            // Abaikan error koneksi telegram
         }
     }
 }

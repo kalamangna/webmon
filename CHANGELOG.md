@@ -2,6 +2,12 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.2] - 2026-12-20
+
+### Ditambahkan
+- **Ringkasan Backup & Google Drive di Notifikasi Hosting (`HostingerExpiryService`)**: Menyisipkan tanggal backup terakhir dan status `gdrive aktif` / `gdrive bermasalah` / `tanpa gdrive` dari tabel `websites` pada setiap baris peringatan masa aktif hosting di Telegram.
+- **Dead Man's Switch Backup Saat Situs Offline (`TelemetrySyncService`, `routes/console.php`, `BackupExpiryIntegrationTest`)**: Memeriksa umur `latest_backup_at` (> 28 jam) pada situs aktif yang berstatus `offline` di dalam `pantau:sync-telemetry` sehingga status berubah menjadi `overdue` dan peringatan `Backup Terlambat` tetap terkirim dengan penanda `• situs offline` tanpa duplikasi.
+
 ## [1.8.1] - 2026-12-19
 
 ### Ditambahkan

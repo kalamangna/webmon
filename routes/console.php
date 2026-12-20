@@ -46,6 +46,19 @@ Artisan::command('pantau:sync-telemetry', function (TelemetrySyncService $syncer
         $this->line("- [{$website->category}] {$result['website']}: {$status}");
     }
 
+    // Dead man's switch: tetap pantau umur backup terakhir meski situs sedang offline/suspend.
+    $offlineWebsites = Website::query()
+        ->where('is_active', true)
+        ->where('current_status', 'offline')
+        ->whereNotNull('latest_backup_at')
+        ->get();
+
+    foreach ($offlineWebsites as $website) {
+        if ($syncer->checkStaleBackupForOfflineWebsite($website)) {
+            $this->line("- [{$website->category}] {$website->name}: backup_overdue (offline)");
+        }
+    }
+
     $this->info('Sinkronisasi telemetri selesai!');
 })->purpose('Sinkronisasi data backup, versi CMS, konten, dan status internal instansi/wilayah');
 

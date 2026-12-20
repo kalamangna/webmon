@@ -2,12 +2,14 @@
 
 namespace App\Services;
 
+use App\Models\Website;
 use App\Notifications\CsirtIncidentNotification;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 use Throwable;
 
@@ -238,6 +240,11 @@ class HostingerExpiryService
 
         $hasCritical = false;
         $totalPending = count($pending);
+        $domains = array_values(array_unique(array_map(
+            fn (array $item): string => (string) $item['alert']['subscription']['domain'],
+            $pending
+        )));
+        $backupSummaries = $this->loadBackupSummaries($domains);
         $lines = [];
 
         foreach ($pending as $item) {
@@ -252,6 +259,10 @@ class HostingerExpiryService
 
             if ($sub['expires_at'] instanceof Carbon) {
                 $metaParts[] = 'berakhir '.$sub['expires_at']->locale('id')->translatedFormat('d M Y');
+            }
+
+            if (isset($backupSummaries[$sub['domain']])) {
+                array_push($metaParts, ...$backupSummaries[$sub['domain']]);
             }
 
             if ($sub['is_auto_renewed']) {
@@ -381,6 +392,50 @@ class HostingerExpiryService
             'non_renewing' => 'tidak diperpanjang',
             default => strtolower(str_replace('_', ' ', $status)),
         };
+    }
+
+    /**
+     * Memuat ringkasan backup terakhir dan status Google Drive dari tabel websites.
+     *
+     * @param  array<int, string>  $domains
+     * @return array<string, array<int, string>>
+     */
+    private function loadBackupSummaries(array $domains): array
+    {
+        if ($domains === [] || ! Schema::hasTable('websites')) {
+            return [];
+        }
+
+        $websites = Website::query()
+            ->whereIn('domain', $domains)
+            ->get(['domain', 'latest_backup_at', 'backup_storage_status']);
+
+        $summaries = [];
+
+        foreach ($websites as $website) {
+            $parts = [];
+
+            if ($website->latest_backup_at !== null) {
+                $parts[] = 'backup '.$website->latest_backup_at
+                    ->copy()
+                    ->setTimezone('Asia/Makassar')
+                    ->locale('id')
+                    ->translatedFormat('d M Y');
+            } else {
+                $parts[] = 'belum ada backup';
+            }
+
+            $googleStorage = data_get($website->backup_storage_status, 'google');
+            if (is_array($googleStorage)) {
+                $parts[] = ! empty($googleStorage['reachable']) ? 'gdrive aktif' : 'gdrive bermasalah';
+            } else {
+                $parts[] = 'tanpa gdrive';
+            }
+
+            $summaries[$website->domain] = $parts;
+        }
+
+        return $summaries;
     }
 
     private function formatNumber(int $value): string
