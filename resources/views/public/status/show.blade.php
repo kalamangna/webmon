@@ -74,7 +74,7 @@
 
         <div class="min-w-0 rounded-xl border border-hairline bg-surface p-3.5 sm:p-4">
             <p class="text-xs font-medium text-ink-muted">Masa Aktif SSL</p>
-            <p class="mt-2 break-words font-mono text-lg font-semibold tabular-nums sm:text-xl lg:text-2xl {{ $website['ssl_days_left'] !== null && $website['ssl_days_left'] < 0 ? 'text-rose-700 dark:text-rose-400' : ($website['ssl_days_left'] !== null && $website['ssl_days_left'] <= 14 ? 'text-amber-700 dark:text-amber-400' : 'text-ink') }}">
+            <p class="mt-2 break-words font-mono text-base font-semibold leading-snug tabular-nums sm:text-xl lg:text-2xl {{ $website['ssl_days_left'] !== null && $website['ssl_days_left'] < 0 ? 'text-rose-700 dark:text-rose-400' : ($website['ssl_days_left'] !== null && $website['ssl_days_left'] <= 14 ? 'text-amber-700 dark:text-amber-400' : 'text-ink') }}">
                 @if ($website['ssl_days_left'] === null)
                     -
                 @elseif ($website['ssl_days_left'] < 0)
@@ -197,7 +197,7 @@
                 $onlineBarCount = max(0, $recentLogs->count() - $offlineBarCount - $slowBarCount);
                 $barSummaryLabel = "Ringkasan {$recentLogs->count()} pemeriksaan terakhir: {$onlineBarCount} online, {$slowBarCount} lambat, {$offlineBarCount} gangguan.";
             @endphp
-            <div class="mt-4 flex flex-wrap gap-1 sm:flex-nowrap" role="img" aria-label="{{ $barSummaryLabel }}">
+            <div class="mt-4 grid grid-cols-12 gap-1 sm:flex sm:flex-nowrap" role="img" aria-label="{{ $barSummaryLabel }}">
                 @foreach ($recentLogs->reverse() as $log)
                     @php
                         $isSlowBar = $log->is_online && $log->response_time_ms !== null && $log->response_time_ms > $slowThresholdMs;
@@ -211,7 +211,7 @@
                     <span
                         title="{{ $barTooltip }}"
                         aria-hidden="true"
-                        class="h-6 w-2 rounded-sm sm:h-7 sm:w-auto sm:flex-1 {{ $barColor }}"
+                        class="h-5 rounded-sm sm:h-7 sm:flex-1 {{ $barColor }}"
                     ></span>
                 @endforeach
             </div>

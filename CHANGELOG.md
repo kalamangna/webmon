@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.6] - 2026-12-24
+
+### Diperbaiki
+- **Responsivitas Detail Website & Paginasi Tablet (`show.blade.php`, `tailwind-id.blade.php`)**: Menyesuaikan ukuran teks KPI `Masa Aktif SSL` menjadi `text-base leading-snug sm:text-xl lg:text-2xl` agar label `Kedaluwarsa (X hari lalu)` rapi di layar `320px`, mengubah bar riwayat 48 segmen mobile menjadi `grid grid-cols-12` (4 baris simetris tanpa baris yatim), serta menambahkan `flex-wrap justify-end` pada tombol nomor paginasi agar tidak overflow di tablet `640px–767px`.
+
 ## [1.8.5] - 2026-12-24
 
 ### Diubah

@@ -48,7 +48,7 @@
                 website
             </p>
 
-            <div class="inline-flex items-center gap-1">
+            <div class="inline-flex flex-wrap items-center justify-end gap-1">
                 @if ($paginator->onFirstPage())
                     <span aria-disabled="true" class="inline-flex h-10 items-center rounded-lg border border-hairline bg-surface-subtle px-3 text-xs font-medium text-ink-muted opacity-60 lg:h-9">
                         Sebelumnya
