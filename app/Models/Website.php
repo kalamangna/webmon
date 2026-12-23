@@ -50,6 +50,10 @@ class Website extends Model
         'last_error_message',
     ];
 
+    protected $hidden = [
+        'api_key',
+    ];
+
     protected $casts = [
         'is_active' => 'boolean',
         'is_waf_protected' => 'boolean',

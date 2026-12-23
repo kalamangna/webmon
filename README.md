@@ -1,13 +1,13 @@
 # WebMon Sinjai
 
-Portal pemantauan ketersediaan, latensi, sertifikat SSL, dan telemetri website resmi OPD, Kecamatan, Kelurahan, dan Desa Pemerintah Kabupaten Sinjai berbasis Laravel 12.
+WebMon Sinjai memantau ketersediaan, latensi, sertifikat SSL, dan telemetri website OPD, Kecamatan, Kelurahan, serta Desa di Kabupaten Sinjai. Aplikasi ini memakai Laravel 13.
 
 ## Fitur Utama
 
-- Pemeriksaan status HTTP secara paralel, pengukuran latensi, dan masa berlaku sertifikat SSL
-- Sinkronisasi telemetri versi CMS, status pencadangan, dan aktivitas publikasi dari situs terhubung
-- Deteksi insiden gangguan dengan pengiriman notifikasi otomatis ke grup Telegram
-- Portal status publik serta pemangkasan log uptime dan telemetri berusia lebih dari 30 hari
+- Cek status HTTP paralel, latensi, dan masa berlaku sertifikat SSL
+- Sinkronisasi versi CMS, status pencadangan, dan aktivitas publikasi situs terhubung
+- Deteksi gangguan dan kirim notifikasi ke grup Telegram
+- Portal status publik read-only dan pemangkasan log berusia lebih dari 30 hari
 
 ## Prasyarat Sistem
 
@@ -26,7 +26,7 @@ php artisan migrate --seed
 ## Perintah Operasional Utama
 
 ```bash
-# Jalankan server pengembangan lokal dan Vite secara bersamaan
+# Jalankan server lokal dan Vite
 composer dev
 
 # Jalankan pengujian otomatis

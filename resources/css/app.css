@@ -37,6 +37,72 @@ html.theme-transitioning *::after {
         stroke 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
+/* Aman terhadap notch dan home indicator saat viewport-fit=cover */
+.safe-px {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+    .safe-px {
+        padding-left: max(1.5rem, env(safe-area-inset-left));
+        padding-right: max(1.5rem, env(safe-area-inset-right));
+    }
+}
+
+@media (min-width: 1024px) {
+    .safe-px {
+        padding-left: max(2rem, env(safe-area-inset-left));
+        padding-right: max(2rem, env(safe-area-inset-right));
+    }
+}
+
+.safe-pb {
+    padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+}
+
+/* Geser horizontal penuh di mobile dengan tetap selaras safe-area dan scroll-snap */
+.safe-bleed {
+    margin-left: calc(-1 * max(1rem, env(safe-area-inset-left)));
+    margin-right: calc(-1 * max(1rem, env(safe-area-inset-right)));
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+    scroll-padding-left: max(1rem, env(safe-area-inset-left));
+    scroll-padding-right: max(1rem, env(safe-area-inset-right));
+}
+
+@media (min-width: 640px) {
+    .safe-bleed {
+        margin-left: 0;
+        margin-right: 0;
+        padding-left: 0;
+        padding-right: 0;
+        scroll-padding-left: 0;
+        scroll-padding-right: 0;
+    }
+}
+
+@media print {
+    html,
+    body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+    }
+
+    header,
+    footer,
+    main {
+        background: #ffffff !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    tr,
+    section > div,
+    .break-inside-avoid {
+        break-inside: avoid;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     ::view-transition-old(root),
     ::view-transition-new(root) {

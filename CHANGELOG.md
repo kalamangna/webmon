@@ -2,6 +2,22 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.4] - 2026-12-23
+
+### Ditambahkan
+- **Dokumentasi Produk & Sistem Desain (`PRODUCT.md`, `DESIGN.md`, `.impeccable/design.json`)**: Menambahkan catatan konteks produk, token visual Tailwind v4 `oklch(...)`, panduan tipografi, tata letak responsif, aturan aksesibilitas, dan sidecar komponen self-contained.
+- **Dukungan Safe-Area & Mode Cetak (`app.css`, `public.blade.php`, `index.blade.php`, `show.blade.php`)**: Menambahkan `viewport-fit=cover`, utility `.safe-px`, `.safe-pb`, `.safe-bleed` untuk scroll-snap tab kategori mobile yang selaras notch/home indicator, serta `@media print` dan `print:hidden` agar kontrol interaktif tidak ikut tercetak.
+- **Aset Ikon Ringan (`public/logo-sm.webp`, `public/favicon.ico`)**: Menyediakan logo header WebP `96×96` (`4,5 KB`, lebih ringan 95,9% dari `logo.png`) dan `favicon.ico` multi-size (`16`/`32`/`48`).
+
+### Diubah
+- **Responsif & Aksesibilitas Portal Publik (`public.blade.php`, `index.blade.php`, `show.blade.php`, `tailwind-id.blade.php`)**: Menambahkan skip-link `#main-content`, `<h1>` pada beranda, `aria-current="page"`, `aria-disabled="true"`, `aria-hidden="true"` pada elipsis paginasi, `aria-label` kontekstual pada tombol tema (`Mode gelap`) dan tautan baris/tab baru, ringkasan `role="img"` pada bar riwayat, serta penggunaan ulang `<x-status-badge>`. Mengubah KPI menjadi 4 kolom di tablet (`md:grid-cols-4`), menambah `last:odd:md:col-span-2` pada grid kartu ganjil, memperbesar teks `<select>` mobile ke `16px`, menaikkan target sentuh mobile ke `44px`, memperbaiki rasio grafik SVG latensi mobile, mengubah tabel log detail `< 640px` ke daftar kartu baris ringkas, merapikan paginasi `320px`, dan mengaktifkan `motion-safe:scroll-smooth`.
+- **Tipografi & Kontras WCAG AA (`vite.config.js`, `index.blade.php`, `show.blade.php`, `tailwind-id.blade.php`)**: Membundel bobot `700` `Instrument Sans`, menerapkan `tabular-nums` pada angka KPI dan kolom numerik, menaikkan kontras peringatan SSL (`text-amber-700`), KPI online (`text-emerald-700`), placeholder (`slate-500`/`slate-400`), tanda `-`, dan tombol paginasi nonaktif mode gelap.
+- **Optimasi Layout & Teks UI (`public.blade.php`, `index.blade.php`, `show.blade.php`, `README.md`)**: Menghapus pemuatan `resources/js/app.js` kosong di layout publik, membungkus logo header dengan `<picture>` WebP, menyederhanakan label filter (`Terapkan`, `Hapus Filter`, `Latensi Terendah`/`Tertinggi`, `Rata-rata Latensi`, `Terlama`), memperbaiki deskripsi `meta` tanpa em dash, dan memperbarui versi Laravel di `README.md` menjadi Laravel 13.
+
+### Diperbaiki
+- **Validasi Input & Keamanan Portal (`PublicStatusController`, `Website`, `CsirtIncidentNotification`, `index.blade.php`)**: Membatasi nilai `category`, `status`, dan `sort` ke whitelist, memotong panjang `platform` (`60`) dan `search` (`100`), meng-escape wildcard SQL `LIKE`, menyembunyikan `api_key` lewat `$hidden`, memvalidasi skema URL `http(s)` tombol notifikasi CSIRT, dan menambahkan flag `JSON_HEX_*` pada JSON-LD.
+- **Double HTML-Escaping Metadata & SSL Kedaluwarsa (`public.blade.php`, `index.blade.php`, `show.blade.php`)**: Mendekode section metadata satu kali sebelum dicetak ulang dengan `{{ }}` agar karakter `&` atau `'` tidak ter-escape ganda, mendaftarkan `favicon.ico` dan `sizes="512x512"` pada `<head>`, serta menampilkan status `Kedaluwarsa` berwarna merah ketika `ssl_days_left < 0`.
+
 ## [1.8.3] - 2026-12-20
 
 ### Diubah

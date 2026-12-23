@@ -49,7 +49,7 @@ class CsirtIncidentNotification extends Notification
             ->options(['parse_mode' => 'HTML'])
             ->content($content);
 
-        if ($this->url) {
+        if ($this->url && filter_var($this->url, FILTER_VALIDATE_URL) && preg_match('#^https?://#i', $this->url) === 1) {
             $telegramMessage->button('Kunjungi Website', $this->url);
         }
 

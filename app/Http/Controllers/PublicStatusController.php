@@ -39,11 +39,19 @@ class PublicStatusController extends Controller
      */
     public function index(Request $request): View
     {
-        $category = (string) $request->query('category', 'all');
-        $status = (string) $request->query('status', 'all');
-        $platform = trim((string) $request->query('platform', ''));
-        $sort = (string) $request->query('sort', 'status');
-        $search = trim((string) $request->query('search', ''));
+        $validCategories = ['opd', 'kecamatan', 'kelurahan', 'desa'];
+        $validStatuses = ['online', 'waf_protected', 'degraded', 'offline', 'unregistered'];
+        $validSorts = ['status', 'latency_asc', 'latency_desc', 'posts_desc', 'name_asc'];
+
+        $rawCategory = (string) $request->query('category', 'all');
+        $rawStatus = (string) $request->query('status', 'all');
+        $rawSort = (string) $request->query('sort', 'status');
+
+        $category = in_array($rawCategory, $validCategories, true) ? $rawCategory : 'all';
+        $status = in_array($rawStatus, $validStatuses, true) ? $rawStatus : 'all';
+        $sort = in_array($rawSort, $validSorts, true) ? $rawSort : 'status';
+        $platform = mb_substr(trim((string) $request->query('platform', '')), 0, 60);
+        $search = mb_substr(trim((string) $request->query('search', '')), 0, 100);
 
         $baseQuery = Website::query()->where(function ($query) {
             $query->where('is_active', true)
@@ -101,11 +109,14 @@ class PublicStatusController extends Controller
         }
 
         if ($search !== '') {
-            $websitesQuery->where(function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%")
-                    ->orWhere('domain', 'like', "%{$search}%")
-                    ->orWhere('parent_region', 'like', "%{$search}%")
-                    ->orWhere('platform', 'like', "%{$search}%");
+            // Escape wildcard LIKE agar input seperti "%" atau "_" dicari secara literal.
+            $escapedSearch = addcslashes($search, '%_\\');
+
+            $websitesQuery->where(function ($query) use ($escapedSearch) {
+                $query->where('name', 'like', "%{$escapedSearch}%")
+                    ->orWhere('domain', 'like', "%{$escapedSearch}%")
+                    ->orWhere('parent_region', 'like', "%{$escapedSearch}%")
+                    ->orWhere('platform', 'like', "%{$escapedSearch}%");
             });
         }
 

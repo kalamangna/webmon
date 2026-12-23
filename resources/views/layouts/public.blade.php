@@ -1,13 +1,18 @@
 <!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
+<html lang="id" class="motion-safe:scroll-smooth">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     @php
-        $metaTitle = trim($__env->yieldContent('title')) ?: 'WebMon Sinjai — Monitoring Website';
-        $metaDescription = trim($__env->yieldContent('meta_description')) ?: 'Portal Diskominfo-SP Kabupaten Sinjai untuk memantau status, latensi, SSL, dan keaktifan website OPD, Kecamatan, Kelurahan, dan Desa.';
-        $canonicalUrl = trim($__env->yieldContent('canonical')) ?: url()->current();
-        $metaRobots = trim($__env->yieldContent('meta_robots')) ?: 'index, follow';
+        $decodeSection = static fn (string $name): string => html_entity_decode(
+            trim($__env->yieldContent($name)),
+            ENT_QUOTES | ENT_HTML5,
+            'UTF-8',
+        );
+        $metaTitle = $decodeSection('title') ?: config('app.name', 'WebMon Sinjai').' - Monitoring Website';
+        $metaDescription = $decodeSection('meta_description') ?: 'Pantau status, latensi, SSL, dan aktivitas website OPD, Kecamatan, Kelurahan, serta Desa di Kabupaten Sinjai.';
+        $canonicalUrl = $decodeSection('canonical') ?: url()->current();
+        $metaRobots = $decodeSection('meta_robots') ?: 'index, follow';
     @endphp
     <title>{{ $metaTitle }}</title>
     <meta name="description" content="{{ $metaDescription }}">
@@ -15,7 +20,8 @@
     <meta name="author" content="Diskominfo-SP Kabupaten Sinjai">
     <meta id="theme-color-meta" name="theme-color" content="#f8fafc">
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    <link rel="icon" type="image/png" href="{{ asset('logo.png') }}">
+    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('logo.png') }}">
     <link rel="apple-touch-icon" href="{{ asset('logo.png') }}">
     <meta property="og:type" content="website">
     <meta property="og:locale" content="id_ID">
@@ -45,17 +51,29 @@
             document.getElementById('theme-color-meta')?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
         })();
     </script>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite('resources/css/app.css')
 </head>
 <body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-300 print:hidden"
+    >
+        Lewati ke konten utama
+    </a>
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-        <div class="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 sm:py-4 lg:px-8">
+        <div class="safe-px mx-auto flex max-w-7xl items-center justify-between gap-3 py-3.5 sm:py-4">
             <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600">
-                <img
-                    src="{{ asset('logo.png') }}"
-                    alt="Logo Pemerintah Kabupaten Sinjai"
-                    class="h-9 w-auto shrink-0 object-contain sm:h-10"
-                >
+                <picture class="shrink-0">
+                    <source srcset="{{ asset('logo-sm.webp') }}" type="image/webp">
+                    <img
+                        src="{{ asset('logo.png') }}"
+                        alt="Logo Pemerintah Kabupaten Sinjai"
+                        width="40"
+                        height="40"
+                        decoding="async"
+                        class="h-9 w-9 object-contain sm:h-10 sm:w-10"
+                    >
+                </picture>
                 <span class="flex min-w-0 flex-col">
                     <span class="truncate text-base font-bold leading-tight tracking-tight text-slate-900 sm:text-lg dark:text-white">
                         {{ config('app.name', 'WebMon Sinjai') }}
@@ -69,8 +87,8 @@
             <button
                 id="theme-toggle"
                 type="button"
-                aria-label="Ubah tema tampilan"
-                class="relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-100 active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-blue-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                aria-label="Mode gelap"
+                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-100 active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-blue-600 print:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
                 <svg
                     id="theme-icon-sun"
@@ -99,18 +117,19 @@
         </div>
     </header>
 
-    <main class="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+    <main id="main-content" tabindex="-1" class="safe-px mx-auto w-full max-w-7xl flex-1 py-6 focus:outline-none sm:py-8">
         @yield('content')
     </main>
 
-    <footer class="mt-12 border-t border-slate-200 bg-white py-6 dark:border-slate-800 dark:bg-slate-900">
-        <div class="mx-auto flex max-w-7xl flex-col items-start justify-between gap-2 px-4 text-xs text-slate-500 sm:flex-row sm:items-center sm:px-6 lg:px-8 dark:text-slate-400">
+    <footer class="safe-pb mt-12 border-t border-slate-200 bg-white pt-6 dark:border-slate-800 dark:bg-slate-900">
+        <div class="safe-px mx-auto flex max-w-7xl flex-col items-start justify-between gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:gap-2 dark:text-slate-400">
             <span>{{ config('app.name', 'WebMon Sinjai') }} • v{{ config('app.version') }}</span>
             <a
                 href="https://sinjaikab.go.id"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="transition hover:text-slate-700 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 dark:hover:text-slate-200"
+                aria-label="Diskominfo-SP Kabupaten Sinjai (buka di tab baru)"
+                class="inline-flex min-h-10 items-center transition hover:text-slate-700 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 sm:min-h-0 dark:hover:text-slate-200"
             >
                 Diskominfo-SP Kabupaten Sinjai
             </a>
