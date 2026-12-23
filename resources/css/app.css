@@ -6,16 +6,53 @@
 @source '../../storage/framework/views/*.php';
 
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@theme inline {
+    --color-canvas: var(--hl-canvas);
+    --color-surface: var(--hl-surface);
+    --color-surface-subtle: var(--hl-surface-subtle);
+    --color-hairline: var(--hl-hairline);
+    --color-control: var(--hl-control);
+    --color-ink: var(--hl-ink);
+    --color-ink-secondary: var(--hl-ink-secondary);
+    --color-ink-muted: var(--hl-ink-muted);
+    --color-brand: var(--hl-brand);
+    --color-brand-hover: var(--hl-brand-hover);
+    --color-brand-ink: var(--hl-brand-ink);
 }
 
 :root {
     color-scheme: light;
+    --hl-canvas: #f6f7f5;
+    --hl-surface: #ffffff;
+    --hl-surface-subtle: #eff2f0;
+    --hl-hairline: #dce1df;
+    --hl-control: #c4cdca;
+    --hl-ink: #10191c;
+    --hl-ink-secondary: #435359;
+    --hl-ink-muted: #5b6d74;
+    --hl-brand: #0f5c6e;
+    --hl-brand-hover: #0b4654;
+    --hl-brand-ink: #0f5c6e;
 }
 
 .dark {
     color-scheme: dark;
+    --hl-canvas: #0c1214;
+    --hl-surface: #131c1f;
+    --hl-surface-subtle: #182428;
+    --hl-hairline: #243136;
+    --hl-control: #33454b;
+    --hl-ink: #f1f5f4;
+    --hl-ink-secondary: #b6c4c8;
+    --hl-ink-muted: #8fa2a8;
+    --hl-brand: #0f5c6e;
+    --hl-brand-hover: #147187;
+    --hl-brand-ink: #4eb1c4;
 }
 
 /* Transisi halus saat berpindah tema (View Transitions API) */
@@ -86,14 +123,14 @@ html.theme-transitioning *::after {
     html,
     body {
         background: #ffffff !important;
-        color: #0f172a !important;
+        color: #10191c !important;
     }
 
     header,
     footer,
     main {
         background: #ffffff !important;
-        border-color: #cbd5e1 !important;
+        border-color: #dce1df !important;
     }
 
     tr,

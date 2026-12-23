@@ -18,7 +18,7 @@
     <meta name="description" content="{{ $metaDescription }}">
     <meta name="robots" content="{{ $metaRobots }}">
     <meta name="author" content="Diskominfo-SP Kabupaten Sinjai">
-    <meta id="theme-color-meta" name="theme-color" content="#f8fafc">
+    <meta id="theme-color-meta" name="theme-color" content="#f6f7f5">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="48x48">
     <link rel="icon" type="image/png" sizes="512x512" href="{{ asset('logo.png') }}">
@@ -48,21 +48,21 @@
             if (isDark) {
                 document.documentElement.classList.add('dark');
             }
-            document.getElementById('theme-color-meta')?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+            document.getElementById('theme-color-meta')?.setAttribute('content', isDark ? '#0c1214' : '#f6f7f5');
         })();
     </script>
     @vite('resources/css/app.css')
 </head>
-<body class="flex min-h-screen flex-col bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+<body class="flex min-h-screen flex-col bg-canvas text-ink antialiased">
     <a
         href="#main-content"
-        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-blue-600 focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-300 print:hidden"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50 focus:rounded-lg focus:bg-brand focus:px-4 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-ink print:hidden"
     >
         Lewati ke konten utama
     </a>
-    <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+    <header class="border-b border-hairline bg-surface">
         <div class="safe-px mx-auto flex max-w-7xl items-center justify-between gap-3 py-3.5 sm:py-4">
-            <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-600">
+            <a href="{{ route('status.index') }}" class="flex min-w-0 flex-1 items-center gap-3 rounded-md focus:outline-none focus:ring-2 focus:ring-brand-ink">
                 <picture class="shrink-0">
                     <source srcset="{{ asset('logo-sm.webp') }}" type="image/webp">
                     <img
@@ -75,11 +75,11 @@
                     >
                 </picture>
                 <span class="flex min-w-0 flex-col">
-                    <span class="truncate text-base font-bold leading-tight tracking-tight text-slate-900 sm:text-lg dark:text-white">
+                    <span class="truncate text-base font-bold leading-tight tracking-tight text-ink sm:text-lg">
                         {{ config('app.name', 'WebMon Sinjai') }}
                     </span>
-                    <span class="truncate text-xs text-slate-500 dark:text-slate-400">
-                        Monitoring Website
+                    <span class="truncate text-xs text-ink-muted">
+                        Diskominfo-SP · Monitoring Website
                     </span>
                 </span>
             </a>
@@ -88,7 +88,7 @@
                 id="theme-toggle"
                 type="button"
                 aria-label="Mode gelap"
-                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-slate-300 bg-white text-slate-700 transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-slate-100 active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-blue-600 print:hidden dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                class="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-control bg-surface text-ink-secondary transition-[color,background-color,border-color,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-subtle hover:text-ink active:scale-[0.96] focus:outline-none focus:ring-2 focus:ring-brand-ink print:hidden"
             >
                 <svg
                     id="theme-icon-sun"
@@ -121,15 +121,15 @@
         @yield('content')
     </main>
 
-    <footer class="safe-pb mt-12 border-t border-slate-200 bg-white pt-6 dark:border-slate-800 dark:bg-slate-900">
-        <div class="safe-px mx-auto flex max-w-7xl flex-col items-start justify-between gap-1 text-xs text-slate-500 sm:flex-row sm:items-center sm:gap-2 dark:text-slate-400">
-            <span>{{ config('app.name', 'WebMon Sinjai') }} • v{{ config('app.version') }}</span>
+    <footer class="safe-pb mt-12 border-t border-hairline bg-surface pt-6">
+        <div class="safe-px mx-auto flex max-w-7xl flex-col items-start justify-between gap-1 text-xs text-ink-muted sm:flex-row sm:items-center sm:gap-2">
+            <span class="font-mono tabular-nums">{{ config('app.name', 'WebMon Sinjai') }} • v{{ config('app.version') }}</span>
             <a
                 href="https://sinjaikab.go.id"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Diskominfo-SP Kabupaten Sinjai (buka di tab baru)"
-                class="inline-flex min-h-10 items-center transition hover:text-slate-700 hover:underline focus:outline-none focus:ring-2 focus:ring-blue-600 sm:min-h-0 dark:hover:text-slate-200"
+                class="inline-flex min-h-10 items-center rounded transition hover:text-brand-ink hover:underline focus:outline-none focus:ring-2 focus:ring-brand-ink sm:min-h-0"
             >
                 Diskominfo-SP Kabupaten Sinjai
             </a>
@@ -150,7 +150,7 @@
                 root.classList.toggle('dark', isDark);
                 localStorage.setItem('webmon_theme', isDark ? 'dark' : 'light');
                 toggle.setAttribute('aria-pressed', String(isDark));
-                themeColorMeta?.setAttribute('content', isDark ? '#020617' : '#f8fafc');
+                themeColorMeta?.setAttribute('content', isDark ? '#0c1214' : '#f6f7f5');
             };
 
             toggle.setAttribute('aria-pressed', String(root.classList.contains('dark')));

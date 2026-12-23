@@ -1,37 +1,37 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-23T20:23:00+08:00",
-  "title": "Design System: WebMon Sinjai",
+  "generatedAt": "2026-12-24T01:02:02+08:00",
+  "title": "Design System: WebMon Sinjai (Harbor Ledger)",
   "extensions": {
     "colorMeta": {
-      "civic-cobalt": {
+      "marine-teal": {
         "role": "primary",
-        "displayName": "Civic Cobalt",
-        "canonical": "oklch(54.6% 0.245 262.881)",
+        "displayName": "Marine Teal",
+        "canonical": "#0f5c6e",
         "tonalRamp": [
-          "oklch(28.2% 0.091 267.935)",
-          "oklch(37.9% 0.146 265.522)",
-          "oklch(42.4% 0.199 265.638)",
-          "oklch(48.8% 0.243 264.376)",
-          "oklch(54.6% 0.245 262.881)",
-          "oklch(62.3% 0.214 259.815)",
-          "oklch(70.7% 0.165 254.624)",
-          "oklch(93.2% 0.032 255.585)"
+          "#082e37",
+          "#0b4654",
+          "#0f5c6e",
+          "#147187",
+          "#1f8da6",
+          "#4eb1c4",
+          "#8cd2df",
+          "#e6f4f7"
         ]
       },
-      "civic-cobalt-hover": {
+      "marine-teal-ink-dark": {
         "role": "primary",
-        "displayName": "Civic Cobalt Hover",
-        "canonical": "oklch(48.8% 0.243 264.376)",
+        "displayName": "Marine Teal Ink (Dark)",
+        "canonical": "#4eb1c4",
         "tonalRamp": [
-          "oklch(28.2% 0.091 267.935)",
-          "oklch(37.9% 0.146 265.522)",
-          "oklch(42.4% 0.199 265.638)",
-          "oklch(48.8% 0.243 264.376)",
-          "oklch(54.6% 0.245 262.881)",
-          "oklch(62.3% 0.214 259.815)",
-          "oklch(80.9% 0.105 251.813)",
-          "oklch(97% 0.014 254.604)"
+          "#0c2a30",
+          "#13434d",
+          "#1f6674",
+          "#2f899b",
+          "#4eb1c4",
+          "#78c8d7",
+          "#a8dee8",
+          "#e6f5f8"
         ]
       },
       "online-emerald": {
@@ -46,7 +46,7 @@
           "oklch(59.6% 0.145 163.225)",
           "oklch(69.6% 0.17 162.48)",
           "oklch(76.5% 0.177 163.223)",
-          "oklch(95% 0.052 163.051)"
+          "oklch(97.9% 0.021 166.113)"
         ]
       },
       "waf-sky-ink": {
@@ -61,7 +61,7 @@
           "oklch(58.8% 0.158 241.966)",
           "oklch(68.5% 0.169 237.323)",
           "oklch(82.8% 0.111 230.318)",
-          "oklch(95.1% 0.026 236.824)"
+          "oklch(97.7% 0.013 236.62)"
         ]
       },
       "degraded-amber": {
@@ -76,7 +76,7 @@
           "oklch(66.6% 0.179 58.318)",
           "oklch(76.9% 0.188 70.08)",
           "oklch(87.9% 0.169 91.605)",
-          "oklch(96.2% 0.059 95.617)"
+          "oklch(98.7% 0.022 95.277)"
         ]
       },
       "offline-rose": {
@@ -91,37 +91,69 @@
           "oklch(58.6% 0.253 17.585)",
           "oklch(64.5% 0.246 16.439)",
           "oklch(71.2% 0.194 13.428)",
-          "oklch(94.1% 0.03 12.58)"
+          "oklch(96.9% 0.015 12.422)"
         ]
       },
       "canvas-light": {
         "role": "neutral",
-        "displayName": "Slate Ledger Canvas",
-        "canonical": "oklch(98.4% 0.003 247.858)",
+        "displayName": "Mineral Stone (Light)",
+        "canonical": "#f6f7f5",
         "tonalRamp": [
-          "oklch(12.9% 0.042 264.695)",
-          "oklch(20.8% 0.042 265.755)",
-          "oklch(27.9% 0.041 260.031)",
-          "oklch(37.2% 0.044 257.287)",
-          "oklch(55.4% 0.046 257.417)",
-          "oklch(70.4% 0.04 256.788)",
-          "oklch(92.9% 0.013 255.508)",
-          "oklch(98.4% 0.003 247.858)"
+          "#10191c",
+          "#435359",
+          "#5b6d74",
+          "#8fa2a8",
+          "#c4cdca",
+          "#dce1df",
+          "#eff2f0",
+          "#f6f7f5"
+        ]
+      },
+      "canvas-dark": {
+        "role": "neutral",
+        "displayName": "Harbor Ink (Dark)",
+        "canonical": "#0c1214",
+        "tonalRamp": [
+          "#0c1214",
+          "#131c1f",
+          "#182428",
+          "#243136",
+          "#33454b",
+          "#8fa2a8",
+          "#b6c4c8",
+          "#f1f5f4"
         ]
       }
     },
     "typographyMeta": {
-      "headline": { "displayName": "Headline", "purpose": "Judul halaman detail (<h1>) dan nama aplikasi pada header." },
-      "kpi": { "displayName": "KPI Value", "purpose": "Angka utama pada kartu ringkasan status dan detail SSL/uptime/latensi." },
-      "title": { "displayName": "Section Title", "purpose": "Judul panel seperti Tren Latensi dan Riwayat Pemeriksaan." },
-      "body": { "displayName": "Body & Control", "purpose": "Baris tabel, label tombol, dan isi kontrol (16px di mobile untuk input/select)." },
-      "label": { "displayName": "Label & Badge", "purpose": "Label kartu, header tabel uppercase, metadata domain, waktu WITA, dan lencana status." }
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Judul halaman detail (<h1>) dan nama aplikasi pada header menggunakan Plus Jakarta Sans."
+      },
+      "kpi": {
+        "displayName": "KPI Value",
+        "purpose": "Angka metrik utama pada kartu ringkasan status dan detail SSL/uptime/latensi menggunakan JetBrains Mono (600, tabular-nums)."
+      },
+      "title": {
+        "displayName": "Section Title",
+        "purpose": "Judul panel seperti Tren Latensi dan Riwayat Pemeriksaan."
+      },
+      "body": {
+        "displayName": "Body & Control",
+        "purpose": "Baris tabel, label tombol, dan isi kontrol (16px di mobile untuk input/select)."
+      },
+      "telemetry": {
+        "displayName": "Telemetry & Metadata",
+        "purpose": "Domain, kode HTTP, latensi ms, masa aktif SSL, penghitung tab/paginasi, skala grafik, dan stempel waktu WITA menggunakan JetBrains Mono (400, tabular-nums)."
+      }
     },
-    "shadows": [
-      { "name": "cta-subtle", "value": "0 1px 2px 0 rgb(0 0 0 / 0.05)", "purpose": "Bayangan tipis hanya pada tombol aksi putih di dalam banner status global." }
-    ],
+    "shadows": [],
     "motion": [
-      { "name": "ease-theme", "value": "cubic-bezier(0.22, 1, 0.36, 1)", "purpose": "Transisi mode terang/gelap (220–240ms) dan animasi ikon matahari/bulan." }
+      {
+        "name": "ease-theme",
+        "value": "cubic-bezier(0.22, 1, 0.36, 1)",
+        "purpose": "Transisi mode terang/gelap (220–240ms) lewat View Transitions API atau fallback .theme-transitioning serta animasi ikon matahari/bulan."
+      }
     ],
     "breakpoints": [
       { "name": "sm", "value": "640px" },
@@ -137,7 +169,7 @@
       "refersTo": "button-primary",
       "description": "Tombol aksi utama untuk filter dan membuka website.",
       "html": "<button type=\"button\" class=\"ds-btn-primary\">Buka Website</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: oklch(54.6% 0.245 262.881); color: #fff; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: oklch(48.8% 0.243 264.376); } .ds-btn-primary:focus-visible { outline: 2px solid oklch(54.6% 0.245 262.881); outline-offset: 2px; } .ds-btn-primary:active { transform: scale(0.98); }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: #0f5c6e; color: #ffffff; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-primary:hover { background: #0b4654; } .ds-btn-primary:focus-visible { outline: 2px solid #0f5c6e; outline-offset: 2px; }"
     },
     {
       "name": "Secondary Button",
@@ -145,15 +177,15 @@
       "refersTo": "button-secondary",
       "description": "Tombol netral untuk aksi kembali, reset, dan lihat riwayat.",
       "html": "<button type=\"button\" class=\"ds-btn-secondary\">Lihat Riwayat</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: 1px solid oklch(86.9% 0.022 252.894); border-radius: 8px; background: #fff; color: oklch(37.2% 0.044 257.287); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: oklch(96.8% 0.007 247.896); } .ds-btn-secondary:focus-visible { outline: 2px solid oklch(54.6% 0.245 262.881); outline-offset: 2px; }"
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: 40px; padding: 0 16px; border: 1px solid #c4cdca; border-radius: 8px; background: #ffffff; color: #435359; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; font-size: 14px; font-weight: 500; cursor: pointer; transition: background-color 150ms cubic-bezier(0.4, 0, 0.2, 1); } .ds-btn-secondary:hover { background: #eff2f0; color: #10191c; } .ds-btn-secondary:focus-visible { outline: 2px solid #0f5c6e; outline-offset: 2px; }"
     },
     {
       "name": "Status Badges",
       "kind": "chip",
       "refersTo": "badge-online",
-      "description": "Komponen <x-status-badge> untuk 5 status baku portal.",
+      "description": "Komponen <x-status-badge> berborder 1px untuk 5 status baku portal.",
       "html": "<div class=\"ds-badges\"><span class=\"ds-badge ds-online\">Online</span><span class=\"ds-badge ds-waf\">Dilindungi WAF</span><span class=\"ds-badge ds-degraded\">Lambat</span><span class=\"ds-badge ds-offline\">Gangguan</span><span class=\"ds-badge ds-unreg\">Belum Aktif</span></div>",
-      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; } .ds-badge { display: inline-flex; align-items: center; white-space: nowrap; padding: 4px 10px; border-radius: 9999px; font-size: 12px; font-weight: 600; line-height: 1.33; } .ds-online { background: oklch(95% 0.052 163.051); color: oklch(43.2% 0.095 166.913); } .ds-waf { background: oklch(95.1% 0.026 236.824); color: oklch(44.3% 0.11 240.79); } .ds-degraded { background: oklch(96.2% 0.059 95.617); color: oklch(47.3% 0.137 46.201); } .ds-offline { background: oklch(94.1% 0.03 12.58); color: oklch(45.5% 0.188 13.697); } .ds-unreg { background: oklch(96.8% 0.007 247.896); color: oklch(37.2% 0.044 257.287); }"
+      "css": ".ds-badges { display: flex; flex-wrap: wrap; gap: 8px; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; } .ds-badge { display: inline-flex; align-items: center; white-space: nowrap; padding: 2px 10px; border: 1px solid transparent; border-radius: 9999px; font-size: 12px; font-weight: 600; line-height: 1.33; } .ds-online { border-color: oklch(90.5% 0.093 164.15); background: oklch(97.9% 0.021 166.113); color: oklch(43.2% 0.095 166.913); } .ds-waf { border-color: oklch(90.1% 0.058 230.902); background: oklch(97.7% 0.013 236.62); color: oklch(44.3% 0.11 240.79); } .ds-degraded { border-color: oklch(92.4% 0.12 95.746); background: oklch(98.7% 0.022 95.277); color: oklch(47.3% 0.137 46.201); } .ds-offline { border-color: oklch(89.2% 0.058 10.001); background: oklch(96.9% 0.015 12.422); color: oklch(45.5% 0.188 13.697); } .ds-unreg { border-color: #dce1df; background: #eff2f0; color: #435359; }"
     },
     {
       "name": "Search Input",
@@ -161,60 +193,59 @@
       "refersTo": "input-field",
       "description": "Kolom pencarian instansi atau domain dengan teks 16px di mobile.",
       "html": "<input type=\"text\" class=\"ds-input\" placeholder=\"Cari instansi atau domain...\" aria-label=\"Cari instansi atau domain\">",
-      "css": ".ds-input { width: 100%; max-width: 320px; height: 40px; padding: 0 12px; border: 1px solid oklch(86.9% 0.022 252.894); border-radius: 8px; background: #fff; color: oklch(20.8% 0.042 265.755); font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; font-size: 14px; } .ds-input::placeholder { color: oklch(55.4% 0.046 257.417); } .ds-input:focus-visible { border-color: oklch(54.6% 0.245 262.881); outline: 2px solid oklch(54.6% 0.245 262.881); outline-offset: 0; }"
+      "css": ".ds-input { width: 100%; max-width: 320px; height: 40px; padding: 0 12px; border: 1px solid #c4cdca; border-radius: 8px; background: #ffffff; color: #10191c; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; font-size: 14px; } .ds-input::placeholder { color: #5b6d74; } .ds-input:focus-visible { border-color: #0f5c6e; outline: 2px solid #0f5c6e; outline-offset: 0; }"
     },
     {
       "name": "KPI Summary Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Kartu ringkasan datar berbatas hairline 1px.",
+      "description": "Kartu ringkasan datar berbatas hairline 1px dengan angka JetBrains Mono tabular-nums.",
       "html": "<div class=\"ds-kpi\"><p class=\"ds-kpi-label\">Online</p><p class=\"ds-kpi-value\">86</p><p class=\"ds-kpi-meta\">4 dilindungi WAF</p></div>",
-      "css": ".ds-kpi { max-width: 220px; padding: 16px; border: 1px solid oklch(92.9% 0.013 255.508); border-radius: 12px; background: #fff; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; } .ds-kpi-label { margin: 0; font-size: 12px; font-weight: 500; color: oklch(55.4% 0.046 257.417); } .ds-kpi-value { margin: 8px 0 0; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; color: oklch(50.8% 0.118 165.612); line-height: 1.2; } .ds-kpi-meta { margin: 4px 0 0; font-size: 12px; color: oklch(55.4% 0.046 257.417); }"
+      "css": ".ds-kpi { max-width: 220px; padding: 16px; border: 1px solid #dce1df; border-radius: 12px; background: #ffffff; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; } .ds-kpi-label { margin: 0; font-size: 12px; font-weight: 500; color: #5b6d74; } .ds-kpi-value { margin: 8px 0 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; color: oklch(50.8% 0.118 165.612); line-height: 1.2; } .ds-kpi-meta { margin: 4px 0 0; font-size: 12px; color: #5b6d74; }"
     },
     {
       "name": "Category Tab",
       "kind": "nav",
       "refersTo": "button-primary",
-      "description": "Tab filter kategori instansi dengan lencana jumlah.",
+      "description": "Tab filter kategori instansi dengan lencana jumlah monospace.",
       "html": "<div class=\"ds-tabs\"><a href=\"#\" class=\"ds-tab ds-tab-active\" aria-current=\"page\">Semua <span class=\"ds-count\">92</span></a><a href=\"#\" class=\"ds-tab\">OPD <span class=\"ds-count\">38</span></a></div>",
-      "css": ".ds-tabs { display: flex; gap: 8px; font-family: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif; } .ds-tab { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid oklch(92.9% 0.013 255.508); border-radius: 8px; background: #fff; color: oklch(37.2% 0.044 257.287); font-size: 14px; font-weight: 500; text-decoration: none; } .ds-tab:hover { background: oklch(96.8% 0.007 247.896); } .ds-tab:focus-visible { outline: 2px solid oklch(54.6% 0.245 262.881); outline-offset: 2px; } .ds-count { padding: 2px 8px; border-radius: 9999px; font-size: 12px; background: oklch(96.8% 0.007 247.896); color: oklch(44.6% 0.043 257.281); } .ds-tab-active { border-color: oklch(54.6% 0.245 262.881); background: oklch(54.6% 0.245 262.881); color: #fff; } .ds-tab-active:hover { background: oklch(48.8% 0.243 264.376); } .ds-tab-active .ds-count { background: oklch(48.8% 0.243 264.376); color: #fff; }"
+      "css": ".ds-tabs { display: flex; gap: 8px; font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif; } .ds-tab { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border: 1px solid #dce1df; border-radius: 8px; background: #ffffff; color: #435359; font-size: 14px; font-weight: 500; text-decoration: none; } .ds-tab:hover { background: #eff2f0; color: #10191c; } .ds-tab:focus-visible { outline: 2px solid #0f5c6e; outline-offset: 2px; } .ds-count { padding: 2px 8px; border-radius: 9999px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 12px; font-variant-numeric: tabular-nums; background: #eff2f0; color: #5b6d74; } .ds-tab-active { border-color: #0f5c6e; background: #0f5c6e; color: #ffffff; } .ds-tab-active:hover { background: #0b4654; color: #ffffff; } .ds-tab-active .ds-count { background: #0b4654; color: #ffffff; }"
     },
     {
       "name": "Uptime History Strip",
       "kind": "custom",
-      "description": "Bar riwayat pemeriksaan 48 segmen (online/lambat/gangguan).",
+      "description": "Bar riwayat pemeriksaan 48 segmen (online/lambat/gangguan) lengkap legenda.",
       "html": "<div class=\"ds-strip\" role=\"img\" aria-label=\"Ringkasan pemeriksaan terakhir\"><span class=\"ds-seg ds-seg-ok\"></span><span class=\"ds-seg ds-seg-ok\"></span><span class=\"ds-seg ds-seg-slow\"></span><span class=\"ds-seg ds-seg-ok\"></span><span class=\"ds-seg ds-seg-down\"></span><span class=\"ds-seg ds-seg-ok\"></span><span class=\"ds-seg ds-seg-ok\"></span><span class=\"ds-seg ds-seg-ok\"></span></div>",
-      "css": ".ds-strip { display: flex; gap: 4px; width: 100%; max-width: 320px; } .ds-seg { flex: 1; height: 28px; border-radius: 2px; } .ds-seg-ok { background: oklch(69.6% 0.17 162.48); } .ds-seg-slow { background: oklch(76.9% 0.188 70.08); } .ds-seg-down { background: oklch(64.5% 0.246 16.439); }"
+      "css": ".ds-strip { display: flex; gap: 4px; width: 100%; max-width: 320px; } .ds-seg { flex: 1; height: 28px; border-radius: 2px; } .ds-seg-ok { background: oklch(59.6% 0.145 163.225); } .ds-seg-slow { background: oklch(76.9% 0.188 70.08); } .ds-seg-down { background: oklch(58.6% 0.253 17.585); }"
     }
   ],
   "narrative": {
-    "northStar": "The Municipal Status Ledger",
-    "overview": "WebMon Sinjai berfungsi sebagai buku catatan status layanan digital Pemerintah Kabupaten Sinjai. Setiap halaman membantu tim Diskominfo-SP dan CSIRT memindai insiden dari ponsel di lapangan atau desktop kantor.\n\nSistem memakai warna kromatik hanya untuk membedakan aksi utama dan status kesehatan situs (online, waf_protected, degraded, offline, unregistered). Mode terang dan gelap berjalan lewat kelas .dark dan color-scheme. View Transitions API menjalankan transisi tema singkat dan mematikannya saat prefers-reduced-motion aktif.",
+    "northStar": "The Sinjai Harbor Ledger",
+    "overview": "WebMon Sinjai memakai arah visual Harbor Ledger: portal status layanan digital Pemerintah Kabupaten Sinjai dengan aksen biru laut dalam (#0f5c6e), netral batu mineral hangat, permukaan datar berbatas garis tipis 1px, dan tipografi telemetri terpisah (Plus Jakarta Sans + JetBrains Mono) agar mudah dipindai di ponsel lapangan maupun desktop kantor.",
     "keyCharacteristics": [
-      "Fokus data: hierarki bertumpu pada bobot huruf, ruang lega, dan kontras tinggi.",
-      "Sinyal status terdisiplin: slate netral mengisi kanvas; aksen semantik hanya muncul pada status, peringatan SSL, grafik latensi, dan tombol utama.",
-      "Datar berbatas garis tipis: kartu, tabel, dan kontrol memakai border hairline 1px.",
-      "Siap perangkat lapangan: teks kontrol mencegah auto-zoom iOS, target sentuh berukuran 40–44px di ponsel/tablet, dan padding menghormati notch/home indicator."
+      "Aksen Marine Teal (#0f5c6e / #4eb1c4) di atas kanvas batu mineral hangat terang (#f6f7f5) maupun gelap (#0c1214).",
+      "Tipografi terpisah: Plus Jakarta Sans untuk UI/judul dan JetBrains Mono (400, 600, tabular-nums) khusus data telemetri.",
+      "Datar berbatas garis tipis 1px tanpa drop shadow lebar, tanpa glassmorphism, dan tanpa border aksen kiri >1px.",
+      "Siap perangkat lapangan: target sentuh 40–44px, input/select 16px di mobile, safe-area inset, cetak @media print, dan prefers-reduced-motion."
     ],
     "rules": [
-      { "name": "The Quiet Canvas Rule", "body": "Latar dan wadah data memakai slate netral; warna semantik di luar banner status global hanya menandai nilai status dan aksi.", "section": "colors" },
-      { "name": "The Single Meaning Rule", "body": "Tiap warna status membawa satu arti di seluruh portal: hijau = online, biru muda = WAF, kuning = lambat atau SSL ≤ 14 hari, merah = gangguan atau SSL kedaluwarsa, biru tua = interaksi utama.", "section": "colors" },
-      { "name": "The Mobile 16px Floor Rule", "body": "Semua <input> dan <select> memakai minimal 16px di bawah 640px untuk mencegah auto-zoom iOS Safari, lalu turun ke 14px pada sm+.", "section": "typography" },
-      { "name": "The Flat-By-Default Rule", "body": "Pilih satu pemisah per permukaan: border 1px atau bayangan tipis. Jangan tumpuk keduanya pada kartu data.", "section": "elevation" }
+      { "name": "The Quiet Mineral Canvas Rule", "body": "Kanvas dan wadah data memakai batu mineral netral; warna semantik hanya menandai status, peringatan SSL, grafik latensi, dan aksi utama.", "section": "colors" },
+      { "name": "The Single Meaning Rule", "body": "Tiap warna status memiliki satu arti: emerald = online, sky = WAF, amber = lambat atau SSL <= 14 hari, rose = gangguan atau SSL kedaluwarsa, marine teal = interaksi utama.", "section": "colors" },
+      { "name": "The Mobile 16px Floor Rule", "body": "Seluruh <input> dan <select> memakai text-base sm:text-sm (minimal 16px di bawah 640px) untuk mencegah auto-zoom iOS Safari.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Seluruh kartu, banner, dan tabel memakai border 1px tanpa drop shadow bertumpuk atau border aksen kiri >1px.", "section": "elevation" }
     ],
     "dos": [
-      "Do pakai <x-status-badge> untuk tiap label status.",
-      "Do jaga target sentuh 40–44px di mobile dan tablet (h-11 sm:h-10 pada tombol, tab, input, dan <select>).",
-      "Do pasang text-base sm:text-sm pada tiap <input> dan <select> baru untuk mencegah auto-zoom iOS Safari.",
-      "Do format waktu dalam zona Asia/Makassar (WITA) memakai ->locale('id')->translatedFormat(...).",
-      "Do uji perubahan di mode terang, mode gelap, cetak (@media print), dan prefers-reduced-motion."
+      "Pakai <x-status-badge> untuk seluruh label status.",
+      "Jaga target sentuh h-11 sm:h-10 (44px mobile, 40px tablet/desktop) pada tombol, tab, input, dan <select>.",
+      "Gunakan JetBrains Mono tabular-nums khusus untuk data telemetri, domain, dan stempel waktu WITA.",
+      "Format waktu dalam zona Asia/Makassar (WITA) memakai ->locale('id')->translatedFormat(...).",
+      "Pertahankan kelas bg-amber-500 pada segmen riwayat lambat di show.blade.php (diuji PublicStatusPortalTest)."
     ],
     "donts": [
-      "Don't tambahkan shadow lebar, glassmorphism, gradien dekoratif, atau tema neon gelap khas SOC klise.",
-      "Don't tumpuk border 1px dan drop shadow lebar pada kartu data.",
-      "Don't pakai warna status di luar arti bakunya atau tambah varian di luar online, waf_protected, degraded, offline, dan unregistered.",
-      "Don't sembunyikan informasi penting di balik hover atau biarkan tabel memaksa scroll horizontal di < 640px.",
-      "Don't tambahkan eyebrow atau kicker dekoratif di atas judul bagian."
+      "Jangan tambahkan drop shadow lebar, glassmorphism, gradien dekoratif, atau tema neon gelap.",
+      "Jangan tambahkan border aksen kiri >1px pada kartu, baris, atau banner.",
+      "Jangan tambahkan tombol login, tautan admin, tautan placeholder, atau data internal sensitif.",
+      "Jangan tambahkan varian warna status di luar online, waf_protected, degraded, offline, dan unregistered."
     ]
   }
 }

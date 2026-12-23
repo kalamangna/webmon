@@ -2,6 +2,13 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.5] - 2026-12-24
+
+### Diubah
+- **Rebranding Visual Harbor Ledger (`app.css`, `vite.config.js`, `public.blade.php`, `index.blade.php`, `show.blade.php`, `status-badge.blade.php`, `tailwind-id.blade.php`)**: Memperbarui tema portal publik dari biru cobalt dan slate ke palet Marine Teal (`#0f5c6e` / `#4eb1c4`) dan netral batu mineral hangat terang (`#f6f7f5`) serta gelap (`#0c1214`), memisahkan tipografi `Plus Jakarta Sans` (`400–700`) dan `JetBrains Mono` (`400`, `600`, `tabular-nums`) untuk data telemetri, menyelaraskan `<meta name="theme-color">`, menambahkan border `1px` pada `<x-status-badge>`, dan memberi tint latar lembut pada baris serta kartu berstatus `offline` atau `degraded`.
+- **Sinkronisasi Sistem Desain (`DESIGN.md`, `.impeccable/design.json`)**: Memperbarui dokumentasi token, ramp warna, tipografi, snippet komponen, dan menghapus drift warna slate lama pada `@media print` (`#10191c` dan `#dce1df`).
+- **Aksesibilitas, Responsivitas, & Konsistensi Teks (`index.blade.php`, `show.blade.php`, `tailwind-id.blade.php`)**: Menambahkan `aria-label="Halaman X"` pada tautan angka paginasi, menambahkan legenda `Online` / `Lambat` / `Gangguan` di atas bar riwayat, menurunkan lebar minimum grafik SVG mobile menjadi `480px` disertai petunjuk `Geser grafik ke samping.`, menyatukan label `Ketersediaan 24 Jam`, `Hapus Filter`, `Prioritas Status`, serta mencegah pembungkusan tombol filter di layar `1024px`.
+
 ## [1.8.4] - 2026-12-23
 
 ### Ditambahkan
