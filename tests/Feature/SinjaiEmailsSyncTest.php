@@ -83,4 +83,78 @@ class SinjaiEmailsSyncTest extends TestCase
         $this->assertFalse($unregistered->is_active);
         $this->assertEquals('unregistered', $unregistered->current_status);
     }
+
+    public function test_syncs_regional_platform_migration_waf_flag_and_registration_status(): void
+    {
+        config([
+            'services.sinjai_emails.url' => 'https://tte.sinjaikab.go.id',
+            'services.sinjai_emails.token' => 'test-gateway-token',
+        ]);
+
+        Website::create([
+            'name' => 'Desa Saotengnga',
+            'slug' => 'saotengnga',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Tengah',
+            'platform' => 'SIDEKA-NG',
+            'domain' => 'saotengnga.desa.id',
+            'url' => 'https://saotengnga.desa.id',
+            'is_active' => true,
+            'is_waf_protected' => true,
+        ]);
+
+        Website::create([
+            'name' => 'Desa Aska',
+            'slug' => 'aska',
+            'category' => 'desa',
+            'parent_region' => 'Kecamatan Sinjai Selatan',
+            'platform' => null,
+            'domain' => 'aska.desa.id',
+            'url' => 'https://aska.desa.id',
+            'current_status' => 'unregistered',
+            'is_active' => false,
+        ]);
+
+        Http::fake([
+            'https://tte.sinjaikab.go.id/api/v1/websites' => Http::response([
+                'status' => 'success',
+                'count' => 2,
+                'data' => [
+                    [
+                        'name' => 'Desa Saotengnga',
+                        'domain' => 'saotengnga.desa.id',
+                        'category' => 'desa',
+                        'parent_region' => 'Kecamatan Sinjai Tengah',
+                        'platform' => 'CMS Desa',
+                        'status' => 'AKTIF',
+                        'keterangan' => null,
+                    ],
+                    [
+                        'name' => 'Desa Aska',
+                        'domain' => 'aska.desa.id',
+                        'category' => 'desa',
+                        'parent_region' => 'Kecamatan Sinjai Selatan',
+                        'platform' => 'CMS Desa',
+                        'status' => 'AKTIF',
+                        'keterangan' => null,
+                    ],
+                ],
+            ], 200),
+        ]);
+
+        $result = (new SinjaiEmailsSyncService)->sync();
+
+        $this->assertEquals('success', $result['status']);
+        $this->assertEquals(0, $result['created']);
+        $this->assertEquals(2, $result['updated']);
+
+        $saotengnga = Website::where('domain', 'saotengnga.desa.id')->firstOrFail();
+        $this->assertEquals('CMS Desa', $saotengnga->platform);
+        $this->assertFalse($saotengnga->is_waf_protected);
+
+        $aska = Website::where('domain', 'aska.desa.id')->firstOrFail();
+        $this->assertEquals('CMS Desa', $aska->platform);
+        $this->assertTrue($aska->is_active);
+        $this->assertEquals('unknown', $aska->current_status);
+    }
 }

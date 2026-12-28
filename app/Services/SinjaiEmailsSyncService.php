@@ -79,11 +79,26 @@ class SinjaiEmailsSyncService
                 if ($existing) {
                     $attributes = [
                         'parent_region' => $existing->parent_region ?: ($row['parent_region'] ?? null),
-                        'is_waf_protected' => $existing->is_waf_protected || $isWafProtected,
                     ];
 
-                    if (blank($existing->platform) && $platform !== null) {
+                    $isRegional = in_array($category, ['desa', 'kelurahan', 'kecamatan'], true);
+
+                    if ($platform !== null && (blank($existing->platform) || $isRegional)) {
                         $attributes['platform'] = $platform;
+                    }
+
+                    // Untuk wilayah, status WAF selalu mengikuti platform terkini agar migrasi
+                    // keluar dari SIDEKA-NG langsung menonaktifkan flag WAF.
+                    $attributes['is_waf_protected'] = ($platform !== null && $isRegional)
+                        ? $isWafProtected
+                        : ($existing->is_waf_protected || $isWafProtected);
+
+                    if ($isUnregistered && $existing->current_status !== 'unregistered') {
+                        $attributes['is_active'] = false;
+                        $attributes['current_status'] = 'unregistered';
+                    } elseif (! $isUnregistered && $existing->current_status === 'unregistered') {
+                        $attributes['is_active'] = true;
+                        $attributes['current_status'] = 'unknown';
                     }
 
                     $existing->update($attributes);

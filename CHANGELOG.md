@@ -2,6 +2,11 @@
 
 Semua perubahan signifikan pada proyek ini akan didokumentasikan di berkas ini sesuai format [Keep a Changelog](https://keepachangelog.com/id/1.0.0/).
 
+## [1.8.7] - 2026-12-28
+
+### Diperbaiki
+- **Sinkronisasi Migrasi Wilayah (`SinjaiEmailsSyncService`, `SinjaiEmailsSyncTest`)**: Memperbarui kolom `platform` dan `is_waf_protected` secara otomatis untuk kategori `desa`, `kelurahan`, dan `kecamatan` agar migrasi dari `SIDEKA-NG` ke `CMS Desa` ikut mematikan flag WAF tanpa menimpa label manual OPD, serta menyinkronkan status `is_active`/`unregistered`.
+
 ## [1.8.6] - 2026-12-24
 
 ### Diperbaiki
